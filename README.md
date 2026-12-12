@@ -1,0 +1,84 @@
+# Health Data Hub — self-hosted preview
+
+Run the Health Data Hub API, PostgreSQL database and running analytics dashboard
+on one Rocky Linux 9 x86_64 server. Import an Apple Health export, or connect the
+separately distributed iOS client. The iOS application is not included here.
+
+**Preview scope:** SSH-tunnel access only. Application ports stay on server
+loopback. Public HTTPS and dashboard authentication are not implemented in this
+distribution. This is a personal-data system, not a multi-user hosted service.
+
+## Install a published release
+
+Once a version is published, download its custom `health-hub-install.zip` and
+`SHA256SUMS` attachments from this repository's Releases page. Do not substitute
+GitHub's automatically generated source archive. No private-repository account
+or registry login should be required for a public installation release.
+
+On a fresh Rocky Linux 9 server with sudo and an approved blank data disk or
+mounted empty data filesystem:
+
+```sh
+sudo dnf -y install python3
+# Upload the two release attachments into your home directory first.
+sha256sum --check --ignore-missing SHA256SUMS
+sudo install -d -m 0755 /opt/healthhub-test
+sudo python3 -m zipfile -e health-hub-install.zip /opt/healthhub-test
+cd /opt/healthhub-test
+sudo python3 install_rocky.py --check
+sudo python3 install_rocky.py
+```
+
+Compare the release checksum through a trusted source and stop on any mismatch.
+The wizard asks for storage, timezone and explicit disk-formatting confirmation.
+It installs Docker, generates credentials, initializes the database and waits for
+health checks. For image releases it pulls digest-locked images; source releases
+build the images locally. The installer refuses to adopt an existing Docker host.
+
+See [the complete Rocky walkthrough](FRESH-ROCKY.md) for prerequisites, transfer,
+snapshot retesting and failure recovery. Releases initially target **linux/amd64**.
+
+## Open the dashboard
+
+On your own computer, keep this SSH tunnel running:
+
+```sh
+ssh -N -L 28080:127.0.0.1:18080 -L 28000:127.0.0.1:18000 USER@SERVER
+```
+
+Visit `http://localhost:28080/`; API health is `http://localhost:28000/health`.
+The initial dashboard is empty. Use the included [synthetic example](examples/README.md)
+to validate your installation before importing personal exports.
+
+## Operations and limits
+
+- [Status, import, backup, recovery and upgrade guidance](OPERATIONS.md)
+- [MIT application license](LICENSE)
+- [Third-party software and notices](THIRD-PARTY.md)
+- [Maintainer publishing walkthrough](MAINTAINERS.md)
+
+Data persists outside containers under the chosen mount. Credentials are generated
+per installation and stored in protected files on the host. The release contains
+no existing health database, personal export, API credentials or private Git history.
+Weather enrichment is disabled in this preview.
+
+The source deployment was validated on Rocky Linux 9.9 with service health,
+authentication/SQL checks, credential-preserving resume and automatic reboot
+recovery. The digest-pull distribution needs its own clean-host acceptance test
+after image publication. Off-server recovery, automated upgrades and a public
+HTTPS deployment are not claimed as completed features.
+
+## Build from this repository
+
+No private repositories are required. After cloning this repository, build an
+allowlisted source bundle using Python 3.9+:
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 tools/check_distribution.py
+python3 tools/build_release.py --output dist/health-hub-source.zip
+```
+
+Transfer and extract that custom ZIP into a fresh application directory before
+running the installer. Do not run the installer directly in a Git checkout: the
+packager supplies the checksum manifest used by setup and resume.

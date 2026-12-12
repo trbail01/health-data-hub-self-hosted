@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "health-data-hub"
+version = "0.1.0"
+description = "Apple Health import and analytics tooling"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+healthhub-db = "health_data_hub.db_cli:main"
+healthhub-import = "health_data_hub.cli:main"
+healthhub-ingest = "health_data_hub.ingest_cli:main"
+healthhub-enrich-weather = "health_data_hub.weather_cli:main"
+
+[project.optional-dependencies]
+postgres = [
+    "psycopg[binary]>=3.2",
+]
+api = [
+    "fastapi>=0.115",
+    "psycopg[binary,pool]>=3.2",
+    "uvicorn[standard]>=0.30",
+]
+dev = [
+    "httpx>=0.27",
+    "httpx2>=2.0",
+    "pytest>=8",
+    "ruff>=0.6",
+    "mypy>=1.10",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+health_data_hub = [
+    "database/schema/*.sql",
+]
+
+[tool.ruff]
+line-length = 100
+exclude = ["src/health_data_hub/parsers/old"]
+
+[tool.ruff.lint]
+ignore = ["DTZ007"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unused_configs = true
+exclude = ["src/health_data_hub/parsers/old/"]

@@ -1,0 +1,13 @@
+.env
+installer-state.json
+installer-state.tmp
+fstab.before-healthhub
+.docker-repository-key
+fresh-install-verification.json
+__pycache__/
+*.pyc
+.venv/
+dist/
+config/
+backups/
+.work/

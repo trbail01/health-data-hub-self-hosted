@@ -1,0 +1,76 @@
+name: Prepare versioned images and installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: distribution-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    # Configure required reviewers on this environment before the first run.
+    environment: distribution-release
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check release and run packaging tests
+        run: |
+          test -f LICENSE
+          python3 -m unittest discover -s tests -v
+          python3 tools/check_distribution.py
+      - name: Build, check and publish immutable-version images
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_OWNER: ${{ github.repository_owner }}
+          GH_REPO: ${{ github.repository }}
+          GH_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]]
+          owner=${GH_OWNER,,}
+          backend="ghcr.io/$owner/health-data-hub-backend:$version"
+          analytics="ghcr.io/$owner/health-hub-analytics:$version"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_OWNER" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          for image in "$backend" "$analytics"; do
+            # Require a new version; never intentionally replace a published tag.
+            if docker manifest inspect "$image" >/dev/null 2>&1; then
+              echo "Version already exists: $image. Increment VERSION." >&2
+              exit 1
+            fi
+          done
+          docker build --platform linux/amd64 --label "org.opencontainers.image.source=https://github.com/$GH_REPO" --label "org.opencontainers.image.revision=$GH_SHA" --label "org.opencontainers.image.licenses=MIT" -t "$backend" backend
+          docker build --platform linux/amd64 --label "org.opencontainers.image.source=https://github.com/$GH_REPO" --label "org.opencontainers.image.revision=$GH_SHA" --label "org.opencontainers.image.licenses=MIT" -t "$analytics" analytics
+          docker run --rm --entrypoint python "$backend" -m pip check
+          docker run --rm --entrypoint python "$analytics" -m pip check
+          docker run --rm --entrypoint python "$backend" -c 'import health_data_hub.api.app'
+          docker run --rm --entrypoint python "$analytics" -c 'import running_report.cli'
+          mkdir -p dist
+          docker run --rm --entrypoint python "$backend" -m pip inspect > dist/backend-python-inventory.json
+          docker run --rm --entrypoint python "$analytics" -m pip inspect > dist/analytics-python-inventory.json
+          docker run --rm --entrypoint dpkg-query "$backend" -W > dist/backend-os-packages.txt
+          docker run --rm --entrypoint dpkg-query "$analytics" -W > dist/analytics-os-packages.txt
+          docker push "$backend"
+          docker push "$analytics"
+          docker image inspect "$backend" --format '{{index .RepoDigests 0}}' > dist/backend-image.txt
+          docker image inspect "$analytics" --format '{{index .RepoDigests 0}}' > dist/analytics-image.txt
+          python3 tools/build_release.py --output dist/health-hub-install.zip --backend-image "$(cat dist/backend-image.txt)" --analytics-image "$(cat dist/analytics-image.txt)" > dist/SHA256SUMS
+          python3 tools/build_release.py --output dist/health-hub-source.zip >> dist/SHA256SUMS
+      - name: Save files for review before creating a public release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-review
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

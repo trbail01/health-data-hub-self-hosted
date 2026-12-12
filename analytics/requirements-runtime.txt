@@ -1,0 +1,2 @@
+# The production report uses Requests; notebook dependencies are deliberately separate.
+requests>=2.31,<3
