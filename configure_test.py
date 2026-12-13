@@ -8,6 +8,14 @@ import secrets
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+DEFAULT_TITLE = "Running Stats"
+
+
+def dashboard_title(value):
+    if not value.isprintable() or len(value.strip()) > 100:
+        raise ValueError("Use a single dashboard title of up to 100 printable characters")
+    return value.strip() or DEFAULT_TITLE
+
 
 def write_private(path, contents, uid=0):
     descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o400)
@@ -16,7 +24,8 @@ def write_private(path, contents, uid=0):
     os.chown(path, uid, uid)
 
 
-def configure(root, timezone, release):
+def configure(root, timezone, release, *, title=DEFAULT_TITLE, weather=False):
+    title = dashboard_title(title)
     if os.geteuid() != 0:
         raise ValueError("Run this configuration step with sudo on the Linux test host")
     root = root.resolve()
@@ -40,6 +49,11 @@ def configure(root, timezone, release):
         if name != "postgresql-live":
             os.chown(path, 10001, 10001)
             path.chmod(0o700)
+    write_settings(root, timezone, release, title, weather)
+
+
+def write_settings(root, timezone, release, title, weather):
+    config = root / "config"
     passwords = {
         role: secrets.token_hex(32)
         for role in ("postgres", "healthhub_api", "healthhub_sync", "healthhub_ingest")
@@ -70,17 +84,19 @@ def configure(root, timezone, release):
         "HEALTH_API_TOKEN": read_token,
         "HEALTH_API_TLS_VERIFY": "true",
         "RUNNING_WEBHOOK_SECRET": webhook_secret,
-        "RUN_REPORT_TITLE": "Health Data Hub - Test Installation",
+        "RUN_REPORT_TITLE": title,
     }
     ingest = {
         "HEALTH_DATABASE_URL": dsn("healthhub_ingest"),
         "IMPORT_ROOT": "/imports",
-        "WEATHER_ENRICHMENT_ENABLED": "false",
+        "WEATHER_ENRICHMENT_ENABLED": "true" if weather else "false",
     }
     for name, data in (("api", api), ("analytics", analytics), ("ingest", ingest)):
         write_private(config / f"{name}.json", json.dumps(data), uid=10001)
     write_private(
-        release / ".env", f"DATA_ROOT={root}\nCONFIG_ROOT={config}\nREPORT_TIMEZONE={timezone}\n"
+        release / ".env",
+        f"DATA_ROOT={root}\nCONFIG_ROOT={config}\nREPORT_TIMEZONE={timezone}\n"
+        f"WEATHER_NETWORK_INTERNAL={'false' if weather else 'true'}\n",
     )
     print("Test configuration created. Secrets remain on this server and were not printed.")
 

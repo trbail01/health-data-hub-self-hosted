@@ -89,5 +89,6 @@
   "dashboard.conf",
   "examples/README.md",
   "examples/synthetic-apple-health-export.zip",
-  "install_rocky.py"
+  "install_rocky.py",
+  "show_token.py"
 ]

@@ -52,6 +52,11 @@ to validate your installation before importing personal exports.
 
 ## Operations and limits
 
+After installation, run `sudo python3 show_token.py read` or
+`sudo python3 show_token.py sync` from the release directory in a private
+terminal. See [API tokens and phone setup](OPERATIONS.md#api-tokens-and-phone-setup)
+before using them with a client.
+
 - [Status, import, backup, recovery and upgrade guidance](OPERATIONS.md)
 - [MIT application license](LICENSE)
 - [Third-party software and notices](THIRD-PARTY.md)
@@ -60,7 +65,18 @@ to validate your installation before importing personal exports.
 Data persists outside containers under the chosen mount. Credentials are generated
 per installation and stored in protected files on the host. The release contains
 no existing health database, personal export, API credentials or private Git history.
-Weather enrichment is disabled in this preview.
+
+## Dashboard and weather preferences
+
+Starting with v0.2.0-alpha.1, setup asks for a dashboard title and whether to
+look up weather after Apple Health ZIP imports. Press Enter for **Running Stats**
+and no external weather requests. The title appears in the browser tab and
+page heading, including before the first import.
+
+Opting in allows the importer to send workout coordinates, dates and times to
+Open-Meteo. Use the [import instructions](OPERATIONS.md#imports) to apply the
+saved choice or skip weather for a specific archive. This is a fresh-install
+release. Do not rerun setup over an existing deployment.
 
 The source deployment was validated on Rocky Linux 9.9 with service health,
 authentication/SQL checks, credential-preserving resume and automatic reboot

@@ -117,10 +117,13 @@ services:
     volumes:
       - ${CONFIG_ROOT}/ingest.json:/run/runtime.json:ro,z
       - ${DATA_ROOT}/imports:/imports:Z
-    networks: [database]
+    networks: [database, weather]
     depends_on:
       db: {condition: service_healthy}
 networks:
+  # Only the importer joins this bridge. Keep it isolated unless setup opted in.
+  weather:
+    internal: ${WEATHER_NETWORK_INTERNAL:-true}
   database: {internal: true}
   # A normal bridge is required for loopback port publishing on this engine.
   # Only the two explicit 127.0.0.1 bindings are published; webhook stays private.

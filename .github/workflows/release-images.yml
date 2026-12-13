@@ -27,6 +27,19 @@ jobs:
           test -f LICENSE
           python3 -m unittest discover -s tests -v
           python3 tools/check_distribution.py
+      - name: Check importer isolation and opt-in networking
+        env:
+          DATA_ROOT: /srv/health-data-hub
+          CONFIG_ROOT: /srv/health-data-hub/config
+        run: |
+          for internal in true false; do
+            WEATHER_NETWORK_INTERNAL="$internal" docker compose -f compose.test.yaml --profile tools config --format json |
+              jq -e --argjson isolated "$internal" '
+                .networks.database.internal and
+                ((.networks.weather.internal // false) == $isolated) and
+                (.services.importer.networks | has("weather") and has("database")) and
+                (.services.db.networks | keys == ["database"])'
+          done
       - name: Build, check and publish immutable-version images
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

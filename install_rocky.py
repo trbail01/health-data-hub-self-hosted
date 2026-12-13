@@ -275,6 +275,23 @@ def install_docker(root):
     run("docker", "run", "--rm", "hello-world")
 
 
+def preferences(args):
+    from configure_test import DEFAULT_TITLE, dashboard_title
+
+    title = args.dashboard_title
+    if title is None and not args.yes:
+        title = input(f"Dashboard title [{DEFAULT_TITLE}]: ")
+    title = dashboard_title(title or DEFAULT_TITLE)
+    weather = args.weather
+    if weather is None and not args.yes:
+        print("Weather after ZIP imports sends workout coordinates, dates and times to Open-Meteo.")
+        answer = input("Allow these requests for eligible workouts? [y/N]: ").strip().lower()
+        if answer not in ("", "n", "no", "y", "yes"):
+            raise ValueError("Answer yes or no for weather enrichment")
+        weather = answer in ("y", "yes")
+    return title, bool(weather)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -284,6 +301,11 @@ def main():
     )
     parser.add_argument("--data-root")
     parser.add_argument("--timezone")
+    parser.add_argument("--dashboard-title", help="Page title and heading (default: Running Stats)")
+    parser.add_argument(
+        "--weather", action=argparse.BooleanOptionalAction, default=None,
+        help="Allow sending workout coordinates, dates and times to Open-Meteo after ZIP imports (default: off)",
+    )
     parser.add_argument(
         "--disk", help="Optional blank whole disk to partition and format"
     )
@@ -322,6 +344,8 @@ def main():
         for name, value in (
             ("data_root", args.data_root),
             ("timezone", args.timezone),
+            ("dashboard_title", args.dashboard_title),
+            ("weather", args.weather),
             ("disk", args.disk),
         ):
             if value is not None and value != state[name]:
@@ -363,9 +387,12 @@ def main():
             raise ValueError(
                 "This fresh-host installer will not adopt an existing Docker installation"
             )
+        title, weather = preferences(args)
         print(
             f"Install private test stack: data={root}, timezone={timezone}, disk={disk or 'existing mount'}"
         )
+        print(f"Dashboard title: {title}")
+        print("ZIP import weather: " + ("send coordinates, dates and times to Open-Meteo" if weather else "off"))
         print(
             "Access: SSH tunnel; no LAN application ports. Secrets generated here. iOS is separate."
         )
@@ -383,6 +410,8 @@ def main():
             "manifest_sha256": bundle_hash,
             "data_root": str(root),
             "timezone": timezone,
+            "dashboard_title": title,
+            "weather": weather,
             "disk": disk,
             "expected_disk_bytes": args.expected_disk_bytes,
             "completed": [],
@@ -439,7 +468,9 @@ def main():
     stage("docker", lambda: install_docker(root))
     from configure_test import configure
 
-    stage("configuration", lambda: configure(root, state["timezone"], HERE))
+    stage("configuration", lambda: configure(
+        root, state["timezone"], HERE, title=state["dashboard_title"], weather=state["weather"]
+    ))
     compose = ["docker", "compose", "-f", str(HERE / "compose.test.yaml")]
     run(*compose, "config", "--quiet")
     stage(
@@ -476,6 +507,10 @@ def main():
         "On your computer: ssh -N -L 28080:127.0.0.1:18080 -L 28000:127.0.0.1:18000 USER@SERVER"
     )
     print("Then open http://localhost:28080/ and http://localhost:28000/health")
+    print("To view one API token in a private terminal, run:")
+    print(f"  Read-only:    sudo python3 {HERE / 'show_token.py'} read")
+    print(f"  Workout sync: sudo python3 {HERE / 'show_token.py'} sync")
+    print("Before entering tokens on a phone, verify the app targets your own HTTPS server.")
 
 
 if __name__ == "__main__":

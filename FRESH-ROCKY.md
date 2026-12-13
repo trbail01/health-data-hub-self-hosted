@@ -85,9 +85,19 @@ verify the VM's fingerprint through its console before updating known hosts.
 ## Run the wizard
 
 The wizard asks for the data mount, timezone, and (only if no data mount exists)
-the blank disk. Formatting requires typing `ERASE /dev/your-disk`. It refuses
+the blank disk. It also asks for a dashboard title and permission to look up
+weather after ZIP imports. Formatting requires typing `ERASE /dev/your-disk`. It refuses
 disks with existing signatures, partitions, mounts, dependent devices or a
 read-only flag. A final summary precedes installation.
+
+Use up to 100 printable characters for the title. Press Enter to use
+`Running Stats`. Weather is off by default. Choosing yes gives the importer
+outbound network access and sends coordinates, dates and times for eligible
+workouts to Open-Meteo. The API sync service does not perform these lookups.
+
+For scripted setup, use `--dashboard-title "My Running Journal"` and either
+`--weather` or `--no-weather`. With `--yes` alone these two preferences use
+their defaults. Resume preserves both choices from the original installation.
 
 The installer then:
 
@@ -115,7 +125,9 @@ ssh -N -L 28080:127.0.0.1:18080 -L 28000:127.0.0.1:18000 USER@SERVER
 Open `http://localhost:28080/` and `http://localhost:28000/health`.
 The workstation ports differ from the first test deployment so both tunnels can
 coexist. Data endpoints require the generated API token; credentials are not
-printed by setup. Start with a synthetic export before personal health data.
+printed by setup. The final screen lists the [commands to retrieve each
+token](OPERATIONS.md#api-tokens-and-phone-setup) later in a private terminal.
+Start with a synthetic export before personal health data.
 See [OPERATIONS](OPERATIONS.md) and [the synthetic example](examples/README.md) for import and operating commands.
 
 ## Failed or repeated setup

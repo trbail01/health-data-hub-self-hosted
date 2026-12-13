@@ -1,11 +1,10 @@
 # Publishing walkthrough
 
-This folder is a proposed independent distribution repository. It contains a
-reviewed source subset and no private development Git history. Nothing becomes
-public until you create/push the repository and run the publishing workflow.
+This public distribution contains a reviewed source subset and no private
+development Git history. For subsequent releases, skip repository creation.
 
-Proposed repository: `trbail01/health-data-hub-self-hosted`.
-Initial version: `0.1.0-alpha.1`. Scope: Rocky Linux 9 x86_64, SSH access only.
+Repository: `trbail01/health-data-hub-self-hosted`.
+Candidate version: `0.2.0-alpha.1`. Scope: Rocky Linux 9 x86_64, SSH access only.
 
 ## 1. Review the clean folder
 
@@ -66,8 +65,8 @@ Open Actions → **Prepare versioned images and installer** → Run workflow on 
 Approve its environment request if configured. It builds amd64 images from this
 repository, checks dependencies and imports, and pushes:
 
-- `ghcr.io/trbail01/health-data-hub-backend:0.1.0-alpha.1`
-- `ghcr.io/trbail01/health-hub-analytics:0.1.0-alpha.1`
+- `ghcr.io/trbail01/health-data-hub-backend:0.2.0-alpha.1`
+- `ghcr.io/trbail01/health-hub-analytics:0.2.0-alpha.1`
 
 It then builds an installer ZIP referencing the resulting SHA-256 image digests.
 The workflow produces the `release-review` artifact with the installer ZIP,
@@ -104,6 +103,11 @@ Inside it, find `health-hub-install.zip` and `SHA256SUMS`. Transfer those to a f
 Rocky VM and follow the README. Do not test by overwriting the earlier source
 installation. Snapshot rollback must include both OS and data disks.
 
+Test both defaults and a custom title with weather enabled on separate fresh
+installs. Check the heading and browser tab before and after import. Keep the
+synthetic example offline. For online testing use an authorized routed export
+and check the weather summary after import without a weather flag.
+
 Verify fresh startup, synthetic import and identical-archive rejection,
 credential-preserving resume, and automatic reboot recovery. Confirm setup pulls
 the locked images without building them or authenticating to GitHub. This is the
@@ -112,7 +116,7 @@ acceptance test still required after publication; packaging tests cannot prove i
 ## 7. Publish the prerelease
 
 Once accepted, create a draft GitHub Release targeting the exact reviewed commit,
-tagged `v0.1.0-alpha.1`. Mark it as a prerelease. Attach `health-hub-install.zip`,
+tagged `v0.2.0-alpha.1`. Mark it as a prerelease. Attach `health-hub-install.zip`,
 `health-hub-source.zip`, `SHA256SUMS`, both image-reference files and the reviewed
 package inventories. Review release notes, then publish the draft.
 

@@ -1,9 +1,11 @@
 import hashlib
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from zipfile import ZipFile
 
@@ -19,6 +21,74 @@ def load(name, path):
 
 builder = load("builder", ROOT / "tools/build_release.py")
 installer = load("installer", ROOT / "install_rocky.py")
+setup = load("setup", ROOT / "configure_test.py")
+tokens = load("tokens", ROOT / "show_token.py")
+
+
+class TokenTests(unittest.TestCase):
+    def test_displays_only_requested_credential(self):
+        settings = {
+            "HEALTH_API_TOKEN": "a" * 64,
+            "HEALTH_API_SYNC_TOKEN": "b" * 64,
+            "HEALTH_API_DATABASE_URL": "private-database-value",
+        }
+        for kind, expected in (("read", "a"), ("sync", "b")):
+            output = io.StringIO()
+            output.isatty = lambda: True
+            with (
+                patch.object(tokens.os, "geteuid", return_value=0, create=True),
+                patch("sys.argv", ["show_token.py", kind]),
+                patch("sys.stdin.isatty", return_value=True),
+                patch("sys.stdout", output),
+                patch("builtins.input", return_value="yes"),
+                patch.object(tokens, "read_token", side_effect=lambda k: tokens.select_token(settings, k)),
+            ):
+                tokens.main()
+            self.assertEqual(output.getvalue().splitlines(), [tokens.TOKENS[kind][0] + ":", expected * 64])
+
+    def test_refuses_redirected_output_before_reading_secrets(self):
+        with (
+            patch.object(tokens.os, "geteuid", return_value=0, create=True),
+            patch("sys.argv", ["show_token.py", "sync"]),
+            patch("sys.stdin.isatty", return_value=True),
+            patch("sys.stdout", io.StringIO()),
+            patch("sys.stderr", io.StringIO()),
+            patch.object(tokens, "read_token") as read,
+            self.assertRaises(SystemExit),
+        ):
+            tokens.main()
+        read.assert_not_called()
+
+
+class PreferenceTests(unittest.TestCase):
+    def test_yes_alone_does_not_allow_weather(self):
+        args = SimpleNamespace(yes=True, dashboard_title=None, weather=None)
+        with patch("builtins.input", side_effect=AssertionError):
+            self.assertEqual(installer.preferences(args), ("Running Stats", False))
+
+    def test_prompt_and_runtime_settings(self):
+        args = SimpleNamespace(yes=False, dashboard_title=None, weather=None)
+        for answer, enabled in [("", False), ("yes", True)]:
+            with self.subTest(answer=answer), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                config = root / "config"
+                config.mkdir()
+                with patch("builtins.input", side_effect=["  Jo's Runs & Races  ", answer]):
+                    title, weather = installer.preferences(args)
+                with patch.object(setup.os, "chown", create=True):
+                    setup.write_settings(root, "UTC", root, title, weather)
+                analytics = json.loads((config / "analytics.json").read_text())
+                ingest = json.loads((config / "ingest.json").read_text())
+                env = (root / ".env").read_text()
+                self.assertEqual(analytics["RUN_REPORT_TITLE"], "Jo's Runs & Races")
+                self.assertNotIn("Jo's", env)
+                self.assertEqual(ingest["WEATHER_ENRICHMENT_ENABLED"], str(enabled).lower())
+                self.assertIn(f"WEATHER_NETWORK_INTERNAL={str(not enabled).lower()}\n", env)
+
+    def test_reject_invalid_title_before_install(self):
+        for title in ["x" * 101, "one\ntwo", "bad\x00title"]:
+            with self.assertRaises(ValueError):
+                installer.preferences(SimpleNamespace(yes=True, dashboard_title=title, weather=False))
 
 
 class ReleaseTests(unittest.TestCase):
@@ -31,6 +101,7 @@ class ReleaseTests(unittest.TestCase):
             extracted = Path(folder) / "release"
             with ZipFile(output) as archive:
                 archive.extractall(extracted)
+            self.assertTrue((extracted / "show_token.py").is_file())
             with patch.object(installer.platform, "machine", return_value="x86_64"):
                 self.assertTrue(installer.image_installation(extracted))
             with (
