@@ -128,6 +128,12 @@ class ReleaseTests(unittest.TestCase):
                         hashlib.sha256(archive.read(name)).hexdigest(), digest
                     )
                 self.assertNotIn(".env", hashes)
+                extracted = Path(folder) / "extracted"
+                archive.extractall(extracted)
+            # Import from the archive so a forgotten asset in the allowlist fails
+            # here, even when the source checkout still contains that asset.
+            theme = load("bundled_themes", extracted / "analytics/running_report/themes.py")
+            self.assertIn('<script id="dashboard-theme-script">', theme.THEME_SCRIPT)
             with self.assertRaises(FileExistsError):
                 builder.build(output)
 

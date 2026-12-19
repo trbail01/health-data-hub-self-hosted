@@ -68,6 +68,16 @@ no existing health database, personal export, API credentials or private Git his
 
 ## Dashboard and weather preferences
 
+The dashboard supports automatic seasonal colors, special holiday illustrations,
+a manual theme selector and an option to disable holiday accents. It follows the
+viewer's local date using Northern Hemisphere seasons and U.S. holidays. All
+artwork and controls are embedded in the generated page with no external requests.
+See [dashboard themes and calendar](DASHBOARD-THEMES.md). These source changes
+take effect after an updated analytics image is deployed and the report regenerated;
+an existing pinned-image installation does not update itself.
+The **Get Health Data Hub on GitHub** link at the bottom of both dashboard views
+directs visitors to this repository for installation instructions and releases.
+
 Starting with v0.2.0-alpha.1, setup asks for a dashboard title and whether to
 look up weather after Apple Health ZIP imports. Press Enter for **Running Stats**
 and no external weather requests. The title appears in the browser tab and

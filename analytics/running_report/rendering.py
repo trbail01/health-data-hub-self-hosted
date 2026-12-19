@@ -31,6 +31,7 @@ from .models import (
     RunningDynamics,
     VO2Measurement,
 )
+from .themes import THEME_ART, THEME_CONTROL, THEME_CSS, THEME_SCRIPT, season_for
 from .weather import (
     WEATHER_CSS,
     WEATHER_VIEW_CONTROL,
@@ -674,7 +675,7 @@ def build_report(
     )
 
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-season="{season_for(vo2_period_end)}" data-holiday="">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -682,19 +683,6 @@ def build_report(
   <meta name="color-scheme" content="light">
   <title>{escaped_title}</title>
   <style>
-    :root {{
-      --ink: #152a2c;
-      --muted: #627173;
-      --paper: #f2f3ed;
-      --card: #fffefa;
-      --line: #dce2da;
-      --forest: #0e3b37;
-      --forest-soft: #1d5750;
-      --lime: #d8ff72;
-      --lime-deep: #7ba829;
-      --coral: #ff765f;
-      --shadow: 0 18px 50px rgba(25, 53, 50, .09);
-    }}
     * {{ box-sizing: border-box; }}
     html {{ background: var(--paper); }}
     body {{
@@ -832,7 +820,7 @@ def build_report(
     .weather-attribution {{ margin: 0; padding: 12px 30px 16px; color: var(--muted); border-top: 1px solid #e8ebe6; font-size: .72rem; text-align: right; }}
     .weather-attribution a {{ color: var(--forest-soft); font-weight: 700; }}
     {WEATHER_CSS}
-    footer {{ display: flex; justify-content: space-between; gap: 22px; padding: 22px 4px 0; color: var(--muted); font-size: .76rem; }}
+    footer {{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px; padding: 22px 4px 0; color: var(--muted); font-size: .76rem; }}
     .sr-only {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }}
     @media (max-width: 980px) {{
       .charts {{ grid-template-columns: 1fr; }}
@@ -863,10 +851,13 @@ def build_report(
       .hero, .card, .stat {{ box-shadow: none; break-inside: avoid; }}
       .charts {{ grid-template-columns: 1fr 1fr; }}
     }}
+    {THEME_CSS}
   </style>
+  {THEME_SCRIPT}
 </head>
 <body>
   <main class="shell">
+    {THEME_CONTROL}
     <section class="hero" aria-labelledby="report-title">
       <div class="hero-grid">
         <div>
@@ -880,6 +871,7 @@ def build_report(
           <p>Through {format_date(latest.local_date)}</p>
         </div>
       </div>
+      {THEME_ART}
     </section>
 
     {coverage_notice}
@@ -955,6 +947,7 @@ def build_report(
     <footer>
       <span>Generated locally from Health Data Hub. This page makes no external requests.{excluded_note}</span>
       <time datetime="{generated_at.isoformat(timespec='seconds')}">Built {generated_at.strftime('%Y-%m-%d %H:%M %Z')}</time>
+      <a class="project-link" href="https://github.com/trbail01/health-data-hub-self-hosted" rel="noopener noreferrer">Get Health Data Hub on GitHub</a>
     </footer>
   </main>
 </body>
