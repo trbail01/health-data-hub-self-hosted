@@ -4,7 +4,14 @@ Run the Health Data Hub API, PostgreSQL database and running analytics dashboard
 on one Rocky Linux 9 x86_64 server. Import an Apple Health export, or connect the
 separately distributed iOS client. The iOS application is not included here.
 
-**Preview scope:** SSH-tunnel access only. Application ports stay on server
+For an Intel Mac with Docker Desktop, use the [local Mac walkthrough](MAC-LOCAL.md).
+It uses persistent Docker volumes and direct localhost access; no Rocky installer
+or SSH tunnel is needed. Initial startup and dashboard access have been validated.
+Mac users can [import an Apple Health export](MAC-LOCAL.md#import-apple-health-data-no-ios-client-required)
+without the Health Data Hub iOS app. The guide covers the original export ZIP,
+packaging a standalone `export.xml`, staging, importing and refreshing reports.
+
+**Rocky preview scope:** SSH-tunnel access only. Application ports stay on server
 loopback. Public HTTPS and dashboard authentication are not implemented in this
 distribution. This is a personal-data system, not a multi-user hosted service.
 

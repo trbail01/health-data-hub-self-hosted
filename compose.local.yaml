@@ -1,0 +1,161 @@
+# Local Intel Mac preview. Start with MAC-LOCAL.md; keep ports on loopback.
+name: healthhub-local
+x-runtime: &runtime
+  platform: linux/amd64
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp]
+services:
+  db:
+    platform: linux/amd64
+    image: postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: healthhub
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /credentials/postgres-password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - type: volume
+        source: data
+        target: /var/lib/postgresql/data
+        volume: {subpath: postgresql-live}
+      - type: volume
+        source: data
+        target: /credentials
+        read_only: true
+        volume: {subpath: db-config}
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d healthhub"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  initialize:
+    <<: *runtime
+    image: healthhub-backend:local
+    restart: "no"
+    profiles: [admin]
+    user: "0:0"
+    entrypoint: [python, /app/init_database.py]
+    volumes:
+      - type: volume
+        source: data
+        target: /run
+        read_only: true
+        volume: {subpath: init-config}
+    networks: [database]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *runtime
+    image: healthhub-backend:local
+    volumes:
+      - type: volume
+        source: data
+        target: /run
+        read_only: true
+        volume: {subpath: api-config}
+    ports: ["127.0.0.1:18000:8000"]
+    networks: [database, application]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  reports:
+    <<: *runtime
+    image: healthhub-analytics:local
+    command: [python, /app/schedule.py]
+    environment: &report_environment
+      TZ: America/Chicago
+      RUN_REPORT_TIMEZONE: America/Chicago
+    volumes: &report_volumes
+      - type: volume
+        source: data
+        target: /run
+        read_only: true
+        volume: {subpath: analytics-config}
+      - type: volume
+        source: data
+        target: /reports
+        volume: {subpath: reports}
+      - type: volume
+        source: data
+        target: /state
+        volume: {subpath: analytics-state}
+    networks: [application]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import pathlib,time; p=pathlib.Path('/reports/index.html'); assert p.is_file() and time.time()-p.stat().st_mtime < 7500"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+  webhook:
+    <<: *runtime
+    image: healthhub-analytics:local
+    environment: *report_environment
+    volumes: *report_volumes
+    command: [python, -m, running_report.webhook_receiver, --bind, "0.0.0.0", --port, "8091", --state-db, /state/state.sqlite3, --lock-file, /state/generation.lock, --published-file, /reports/index.html, --published-mode, "0640", --, python, generate_running_report.py, --output, /reports/index.html]
+    networks: [application]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1',8091),3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  dashboard:
+    <<: *runtime
+    image: nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    user: "10001:10001"
+    entrypoint: [nginx, -g, "daemon off;"]
+    volumes:
+      - ./dashboard.conf:/etc/nginx/nginx.conf:ro
+      - type: volume
+        source: data
+        target: /reports
+        read_only: true
+        volume: {subpath: reports}
+    ports: ["127.0.0.1:18080:8080"]
+    networks: [application]
+    depends_on:
+      reports: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  importer:
+    <<: *runtime
+    image: healthhub-backend:local
+    profiles: [tools]
+    restart: "no"
+    command: [healthhub-ingest, --help]
+    volumes:
+      - type: volume
+        source: data
+        target: /run
+        read_only: true
+        volume: {subpath: ingest-config}
+      - type: volume
+        source: data
+        target: /imports
+        volume: {subpath: imports}
+    networks: [database]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  data:
+    external: true
+    name: healthhub-local-data
+networks:
+  database: {internal: true}
+  application: {}
