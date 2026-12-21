@@ -120,7 +120,7 @@ rebuilding the image. Run from the checkout containing the updated script:
 
 ```bash
 docker compose -f compose.local.yaml run --rm --no-deps \
-  --user 0:0 --entrypoint python \
+  --user 10001:10001 --entrypoint python \
   -v "$PWD/show_token.py:/tools/show_token.py:ro" \
   api /tools/show_token.py read --config /run/runtime.json
 ```
@@ -130,6 +130,44 @@ workout upload access. The script prints only the requested token, not database
 credentials. Run interactively without output redirection, and do not share the
 token in screenshots or support messages. ZIP imports already receive their
 credentials automatically and do not require copying either API token.
+
+Operator checklist:
+
+1. Run from `~/Projects/health-data-hub-local` so `$PWD/show_token.py` mounts the
+   updated script. Obtain the updated checkout before using `--config`.
+2. Use `read` for applications that query health data. Use `sync` only for
+   applications that upload workouts; these are distinct credentials.
+3. The exact configuration path is **`/run/runtime.json`**, ending in `.json`.
+   A typo such as `/run/runtime.jsonl` produces `Cannot read the installed token`.
+4. Enter `y` or `yes`. Copy only the resulting token into the intended client's
+   token field, without the printed label or a `Bearer ` prefix. When constructing
+   HTTP requests yourself, use the `Authorization: Bearer TOKEN` header instead.
+5. Treat terminal scrollback and the clipboard as sensitive after displaying it.
+   Do not paste the token into an issue, chat, screenshot or Git repository.
+
+For convenience, the read-token command can also be pasted as one line:
+
+```bash
+docker compose -f compose.local.yaml run --rm --no-deps --user 10001:10001 --entrypoint python -v "$PWD/show_token.py:/tools/show_token.py:ro" api /tools/show_token.py read --config /run/runtime.json
+```
+
+If the exact command still fails, verify the mounted file without displaying its
+contents:
+
+```bash
+docker compose -f compose.local.yaml run --rm --no-deps --user 10001:10001 --entrypoint python api -c 'from pathlib import Path; p=Path("/run/runtime.json"); print("Configuration exists:", p.is_file()); print("Permissions:", oct(p.stat().st_mode & 0o777) if p.is_file() else "missing")'
+```
+
+Expect `Configuration exists: True` and `Permissions: 0o400`. If it is missing,
+check that the intended Docker context, Compose file and `api-config` volume
+subpath are in use. Keep existing credentials; do not rerun fresh setup or loosen
+file permissions to bypass the error. Retrieving a token does not rotate it and
+requires no image rebuild or restart of the running services.
+
+The API configuration is owned by UID 10001 with mode 0400. Use that UID
+for token display. These containers drop all capabilities, so UID 0 cannot
+bypass another user's file permissions. Keep both the restrictive file mode
+and the container capability restrictions in place.
 
 ## Everyday operation
 

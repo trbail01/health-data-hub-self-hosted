@@ -20,7 +20,10 @@ to fix an application or installer error.
 
 For Docker Desktop installations, use the [Mac token command](MAC-LOCAL.md#display-an-api-token).
 `show_token.py --config /run/runtime.json` supports a mounted API configuration
-without Rocky installer state; execute it as root inside the API container.
+without Rocky installer state; execute it as user 10001:10001 (the configuration owner) inside the API container.
+The path ends in `.json`, not `.jsonl`. The Mac guide includes a complete command,
+read-versus-sync guidance and a diagnostic that checks the file without printing
+credentials. ZIP imports do not require manually retrieving an API token.
 
 The installer generates two separate bearer tokens for this installation.
 Use a private interactive SSH session on the server. Select only the token

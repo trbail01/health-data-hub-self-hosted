@@ -26,6 +26,21 @@ tokens = load("tokens", ROOT / "show_token.py")
 
 
 class TokenTests(unittest.TestCase):
+    def test_container_owner_can_display_explicit_configuration(self):
+        output = io.StringIO()
+        output.isatty = lambda: True
+        with (
+            patch.object(tokens.os, "geteuid", return_value=10001, create=True),
+            patch("sys.argv", ["show_token.py", "read", "--config", "/run/runtime.json"]),
+            patch("sys.stdin.isatty", return_value=True),
+            patch("sys.stdout", output),
+            patch("builtins.input", return_value="yes"),
+            patch.object(tokens, "read_token", return_value="a" * 64) as read,
+        ):
+            tokens.main()
+        read.assert_called_once_with("read", config=Path("/run/runtime.json"))
+        self.assertEqual(output.getvalue().splitlines(), ["Read-only bearer token:", "a" * 64])
+
     def test_explicit_config_needs_no_installer_state(self):
         path = Path("/run/runtime.json").absolute()
         with (

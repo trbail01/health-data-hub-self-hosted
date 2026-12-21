@@ -43,8 +43,8 @@ def main():
     parser.add_argument("--config", type=Path,
                         help="Protected API JSON path, e.g. /run/runtime.json inside Docker")
     args = parser.parse_args()
-    if not hasattr(os, "geteuid") or os.geteuid() != 0:
-        parser.error("Run with sudo on Linux, or as user 0 inside the API container")
+    if args.config is None and (not hasattr(os, "geteuid") or os.geteuid() != 0):
+        parser.error("Use sudo for Rocky installer discovery, or --config as the configuration owner inside Docker")
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         parser.error("Use an interactive terminal without redirection")
     label = TOKENS[args.kind][0]
