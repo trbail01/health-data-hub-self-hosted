@@ -18,6 +18,10 @@ to fix an application or installer error.
 
 ## API tokens and phone setup
 
+For Docker Desktop installations, use the [Mac token command](MAC-LOCAL.md#display-an-api-token).
+`show_token.py --config /run/runtime.json` supports a mounted API configuration
+without Rocky installer state; execute it as root inside the API container.
+
 The installer generates two separate bearer tokens for this installation.
 Use a private interactive SSH session on the server. Select only the token
 you need and confirm the prompt. The value remains in terminal scrollback.

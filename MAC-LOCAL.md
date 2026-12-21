@@ -111,6 +111,26 @@ Expect `db`, `api`, `reports`, `webhook` and `dashboard` to be healthy. Open
 http://localhost:18080 and expect **No running workouts yet** with the seasonal
 theme controls. API health is http://localhost:18000/health.
 
+## Display an API token
+
+The original `show_token.py` default uses the Rocky installer's state file,
+which does not exist in the Mac setup. Use its explicit configuration option
+inside a one-off API container. This does not regenerate credentials or require
+rebuilding the image. Run from the checkout containing the updated script:
+
+```bash
+docker compose -f compose.local.yaml run --rm --no-deps \
+  --user 0:0 --entrypoint python \
+  -v "$PWD/show_token.py:/tools/show_token.py:ro" \
+  api /tools/show_token.py read --config /run/runtime.json
+```
+
+Enter `yes` at the prompt. Replace `read` with `sync` only when a client needs
+workout upload access. The script prints only the requested token, not database
+credentials. Run interactively without output redirection, and do not share the
+token in screenshots or support messages. ZIP imports already receive their
+credentials automatically and do not require copying either API token.
+
 ## Everyday operation
 
 Run these from the checkout. Stop containers without deleting data:

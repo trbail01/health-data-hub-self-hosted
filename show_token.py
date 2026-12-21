@@ -7,8 +7,6 @@ import re
 import sys
 from pathlib import Path
 
-from install_rocky import data_path
-
 HERE = Path(__file__).resolve().parent
 TOKENS = {
     "read": ("Read-only bearer token", "HEALTH_API_TOKEN"),
@@ -16,12 +14,17 @@ TOKENS = {
 }
 
 
-def read_token(kind):
-    state = json.loads((HERE / "installer-state.json").read_text())
-    root = data_path(state["data_root"])
-    if not root.is_mount():
-        raise ValueError("Data mount unavailable")
-    path = root / "config" / "api.json"
+def read_token(kind, config=None):
+    if config is None:
+        from install_rocky import data_path
+
+        state = json.loads((HERE / "installer-state.json").read_text())
+        root = data_path(state["data_root"])
+        if not root.is_mount():
+            raise ValueError("Data mount unavailable")
+        path = root / "config" / "api.json"
+    else:
+        path = Path(config).absolute()
     if path.resolve() != path or path.stat().st_mode & 0o077:
         raise ValueError("Unexpected API configuration permissions or path")
     return select_token(json.loads(path.read_text()), kind)
@@ -37,18 +40,20 @@ def select_token(settings, kind):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=TOKENS)
+    parser.add_argument("--config", type=Path,
+                        help="Protected API JSON path, e.g. /run/runtime.json inside Docker")
     args = parser.parse_args()
-    if os.geteuid() != 0:
-        parser.error("Run with sudo on the installed server")
+    if not hasattr(os, "geteuid") or os.geteuid() != 0:
+        parser.error("Run with sudo on Linux, or as user 0 inside the API container")
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         parser.error("Use an interactive terminal without redirection")
     label = TOKENS[args.kind][0]
     try:
         if input(f"Show {label} in terminal scrollback? [y/N] ").strip().lower() not in ("y", "yes"):
             return
-        token = read_token(args.kind)
+        token = read_token(args.kind, config=args.config) if args.config else read_token(args.kind)
     except (EOFError, OSError, ValueError, KeyError, TypeError):
-        parser.error("Cannot read the installed token. Check the data mount and protected configuration.")
+        parser.error("Cannot read the installed token. For Docker use --config /run/runtime.json inside the API container; for Rocky check the data mount and installer state.")
     print(f"{label}:\n{token}")
 
 

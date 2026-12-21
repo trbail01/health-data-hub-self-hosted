@@ -26,6 +26,26 @@ tokens = load("tokens", ROOT / "show_token.py")
 
 
 class TokenTests(unittest.TestCase):
+    def test_explicit_config_needs_no_installer_state(self):
+        path = Path("/run/runtime.json").absolute()
+        with (
+            patch.object(tokens.Path, "resolve", return_value=path),
+            patch.object(tokens.Path, "stat", return_value=SimpleNamespace(st_mode=0o100400)),
+            patch.object(tokens.Path, "read_text", return_value=json.dumps({"HEALTH_API_TOKEN": "a" * 64})),
+        ):
+            self.assertEqual(tokens.read_token("read", config=path), "a" * 64)
+
+    def test_explicit_config_rejects_readable_permissions(self):
+        path = Path("/run/runtime.json").absolute()
+        with (
+            patch.object(tokens.Path, "resolve", return_value=path),
+            patch.object(tokens.Path, "stat", return_value=SimpleNamespace(st_mode=0o100644)),
+            patch.object(tokens.Path, "read_text") as read,
+            self.assertRaises(ValueError),
+        ):
+            tokens.read_token("read", config=path)
+        read.assert_not_called()
+
     def test_displays_only_requested_credential(self):
         settings = {
             "HEALTH_API_TOKEN": "a" * 64,
