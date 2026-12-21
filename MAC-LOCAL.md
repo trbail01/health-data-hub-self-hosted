@@ -331,6 +331,91 @@ Weather is deliberately disabled, and the importer has only the internal
 database network. Enabling weather requires both configuration and an explicit
 networking change; changing a flag alone is insufficient.
 
+## Pulling project updates on the Mac
+
+Run Git as your normal Mac account, without sudo. A pull updates the checkout;
+it does not update running containers or regenerate credentials.
+
+### Preserve the original manually created Compose file
+
+If you followed the initial interactive walkthrough, `compose.local.yaml` may
+still be an untracked file. Git cannot pull the now-published file over it.
+This one-time check preserves that file outside the checkout before pulling:
+
+```bash
+(
+  set -e
+  cd "$HOME/Projects/health-data-hub-local"
+  if [ -f compose.local.yaml ] &&
+     ! git ls-files --error-unmatch compose.local.yaml >/dev/null 2>&1; then
+    backup_dir=$(mktemp -d "$HOME/Projects/healthhub-compose-backup.XXXXXX")
+    mv compose.local.yaml "$backup_dir/"
+    echo "Previous Compose file saved in $backup_dir"
+  fi
+)
+```
+
+The running containers and Docker data volume are unaffected. Compare the saved
+file with the downloaded version before applying container changes, especially
+if you customized the timezone, ports or service configuration.
+
+### Routine pull
+
+This block requires a clean checkout on `main` and permits only a fast-forward:
+
+```bash
+(
+  set -e
+  cd "$HOME/Projects/health-data-hub-local"
+  if [ "$(git branch --show-current)" != main ]; then
+    echo "Stopped: expected the main branch."
+    exit 1
+  fi
+  if [ -n "$(git status --porcelain)" ]; then
+    echo "Stopped: preserve and reconcile local changes before pulling."
+    git status --short
+    exit 1
+  fi
+  git pull --ff-only origin main
+  git log -1 --oneline
+)
+```
+
+If Git reports local changes, untracked files or diverging branches, stop and
+review them. Preserve customized configuration before reconciling it. Do not
+use `git reset --hard`, `git clean`, forced pulls or blind overwrites as an
+update procedure. A failed pull does not require resetting Docker or its volume.
+
+### Decide whether deployment is needed
+
+| Changed files | Next action |
+| --- | --- |
+| Documentation only | The pull is sufficient. |
+| `show_token.py` | The pull is sufficient for the documented bind-mounted token command; no rebuild or restart. |
+| `configure_local.py` | Review the change. Do not rerun fresh setup on an existing volume. |
+| `analytics/` | Rebuild the analytics image and recreate reports and webhook containers, as below. |
+| Backend, database schema, dependencies or Compose configuration | Review compatibility and the release-specific migration/rollback requirements before deployment. A generic pull is not a supported database upgrade. |
+
+For a compatible analytics-only change, after a successful pull:
+
+```bash
+cd "$HOME/Projects/health-data-hub-local" &&
+docker build -t healthhub-analytics:local ./analytics &&
+docker compose -f compose.local.yaml up -d --no-deps --force-recreate \
+  --wait --wait-timeout 240 reports webhook &&
+docker compose -f compose.local.yaml ps
+```
+
+The reports scheduler generates a new page on startup. Allow it to finish, then
+reload http://localhost:18080. Inspect `docker compose -f compose.local.yaml
+logs --tail 30 reports` if generation fails. Restarting a container alone does
+not incorporate changed source files into its image.
+
+Keep your existing `healthhub-local-data` volume and credentials throughout.
+The commands above do not run `configure_local.py` or database initialization.
+Back up before changes affecting stored data; a rehearsed full Mac recovery and
+general schema-upgrade procedure are still outside this preview's validation.
+
 ## Troubleshooting and boundaries
 
 If startup fails, inspect status and the relevant service logs:
