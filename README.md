@@ -12,9 +12,9 @@ not contain the developer's personal health records or credentials.
 
 ## Dashboard preview
 
-![Animated walkthrough of the synthetic Running Stats dashboard, from overview and performance charts to workout details](https://raw.githubusercontent.com/trbail01/health-data-hub-self-hosted/main/docs/dashboard-demo-original-speed.avif)
+![Animated walkthrough of the synthetic Running Stats dashboard, from overview and performance charts to workout details](https://raw.githubusercontent.com/trbail01/health-data-hub-self-hosted/main/docs/dashboard-demo-updated.avif)
 
-*Looping walkthrough at the original recording speed (7.8 seconds) with fictional training data and the automatic Christmas theme enabled. [Static screenshot](https://github.com/trbail01/health-data-hub-self-hosted/blob/main/docs/dashboard-synthetic-demo.webp) for browsers that do not support animated AVIF.*
+*Looping walkthrough at the original recording speed (9.5 seconds) with fictional training data and the automatic Christmas theme enabled. [Static screenshot](https://github.com/trbail01/health-data-hub-self-hosted/blob/main/docs/dashboard-synthetic-demo.webp) for browsers that do not support animated AVIF.*
 
 Open the [synthetic dashboard HTML](https://github.com/trbail01/health-data-hub-self-hosted/blob/main/docs/dashboard-synthetic-demo.html)
 on GitHub, select **Download raw file**, and open the saved HTML in your browser to explore an example of the actual dashboard,
