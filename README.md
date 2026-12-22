@@ -37,10 +37,10 @@ contains a small three-workout export.
 
 ## Deployment options
 
-The primary server deployment targets Rocky Linux 9 x86_64. The iOS application
-is distributed separately and is not included here.
+For production, my primary server deployment targets Rocky Linux 9 x86_64. The iOS application
+is distributed separately and is not included here. This may be something I release publicly later down the road.
 
-For an Intel Mac with Docker Desktop, use the [local Mac walkthrough](MAC-LOCAL.md).
+I have also tested this on my Intel Mac with Docker Desktop. You can use the [local Mac walkthrough](MAC-LOCAL.md).
 It uses persistent Docker volumes and direct localhost access; no Rocky installer
 or SSH tunnel is needed. Initial startup and dashboard access have been validated.
 Mac users can [import an Apple Health export](MAC-LOCAL.md#import-apple-health-data-no-ios-client-required)
