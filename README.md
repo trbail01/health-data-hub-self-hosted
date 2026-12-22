@@ -12,9 +12,9 @@ not contain the developer's personal health records or credentials.
 
 ## Dashboard preview
 
-https://github.com/user-attachments/assets/186daff2-24ba-422e-982c-7097fd1bccb8
+https://github.com/user-attachments/assets/cc6bdbf5-51d5-4daf-bed2-e477c431ad95
 
-*9.5-second video walkthrough with fictional training data and the automatic Christmas theme enabled. Use the playback controls to pause or revisit details. [Static screenshot](https://github.com/trbail01/health-data-hub-self-hosted/blob/main/docs/dashboard-synthetic-demo.webp) · [Looping animation](https://github.com/trbail01/health-data-hub-self-hosted/blob/main/docs/dashboard-demo-updated.avif).*
+*28-second video walkthrough with fictional training data and the automatic Christmas theme enabled. Use the playback controls to pause or revisit details. [Static screenshot](https://github.com/trbail01/health-data-hub-self-hosted/blob/main/docs/dashboard-synthetic-demo.webp) · [Short looping preview](https://github.com/trbail01/health-data-hub-self-hosted/blob/main/docs/dashboard-demo-updated.avif).*
 
 Open the [synthetic dashboard HTML](https://github.com/trbail01/health-data-hub-self-hosted/blob/main/docs/dashboard-synthetic-demo.html)
 on GitHub, select **Download raw file**, and open the saved HTML in your browser to explore an example of the actual dashboard,
