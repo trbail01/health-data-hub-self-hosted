@@ -99,5 +99,6 @@
   "examples/README.md",
   "examples/synthetic-apple-health-export.zip",
   "install_rocky.py",
-  "show_token.py"
+  "show_token.py",
+  "delete_workout.py"
 ]

@@ -416,6 +416,44 @@ The commands above do not run `configure_local.py` or database initialization.
 Back up before changes affecting stored data; a rehearsed full Mac recovery and
 general schema-upgrade procedure are still outside this preview's validation.
 
+## Delete one workout
+
+To permanently remove an unwanted workout from the local database, run this
+helper on the Mac (Python 3 and Docker Desktop must be available):
+
+```bash
+cd "$HOME/Projects/health-data-hub-local" &&
+python3 delete_workout.py
+```
+
+Enter the database workout ID when prompted, then type `DELETE` followed by
+that ID to confirm (for example, `DELETE 1285`). Any other confirmation cancels.
+Use the database workout ID, not a HealthKit UUID. The helper uses
+`compose.local.yaml` beside the script and the current Docker context; check
+`docker context show` if you operate more than one Docker installation.
+
+This deletes only the selected workout and its associated statistics, events,
+activities, route points, routes and weather. It does not remove the original
+Apple Health export or the workout from Apple Health. A later import or sync
+may recreate it. Back up before deletion if you need to recover the record.
+
+The helper validates the ID and locks the workout, then deletes related rows
+before the workout because the database uses foreign keys without cascading
+deletion. All deletions run in one transaction: a SQL error rolls back the
+transaction. An unknown ID fails without deleting anything. It prints only
+the ID and row counts, not raw health records or credentials.
+
+After successful deletion, regenerate the dashboard:
+
+```bash
+docker compose -f compose.local.yaml restart reports
+```
+
+Allow generation to finish, then refresh http://localhost:18080. If needed,
+inspect `docker compose -f compose.local.yaml logs --tail 30 reports`.
+Updating `delete_workout.py` requires only pulling the repository changes;
+no image rebuild is needed.
+
 ## Troubleshooting and boundaries
 
 If startup fails, inspect status and the relevant service logs:

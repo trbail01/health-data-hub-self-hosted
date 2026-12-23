@@ -41,6 +41,9 @@ For production, my primary server deployment targets Rocky Linux 9 x86_64. The i
 is distributed separately and is not included here. This may be something I release publicly later down the road.
 
 I have also tested this on my Intel Mac with Docker Desktop. You can use the [local Mac walkthrough](MAC-LOCAL.md).
+
+For local database cleanup, see [delete one workout](MAC-LOCAL.md#delete-one-workout)
+for an interactive helper that asks for the workout ID and confirmation.
 It uses persistent Docker volumes and direct localhost access; no Rocky installer
 or SSH tunnel is needed. Initial startup and dashboard access have been validated.
 Mac users can [import an Apple Health export](MAC-LOCAL.md#import-apple-health-data-no-ios-client-required)
