@@ -26,6 +26,18 @@ from .models import (
 from .normalization import normalize_runs, normalize_vo2_measurements
 from .rendering import build_report
 
+def distance_coverage_notice(report: str, count: int) -> str:
+    if not count:
+        return report
+    message = (
+        f"{count} returned running workout(s) have no recorded distance and are excluded "
+        "from all dashboard calculations, including run counts, streaks and totals. "
+        "The original workouts remain stored. Statistics describe only runs with recorded distance."
+    )
+    print(f"Report coverage: {message}")
+    notice = f'<div role="status" style="margin:18px 0;padding:16px;border-radius:12px;background:#fff7e7;color:#634817;font-size:.9rem">{message}</div>'
+    return report.replace('</section>', '</section>' + notice, 1)
+
 def write_atomic(path: Path, contents: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary_name = tempfile.mkstemp(
@@ -179,7 +191,8 @@ def main(
             )
             configured_limit = None
 
-        all_runs = normalize_runs(records) if records else []
+        missing_distance: list[date] = []
+        all_runs = normalize_runs(records, missing_distance=missing_distance) if records else []
         vo2_measurements = normalize_vo2_measurements(
             vo2_records,
             start_date=vo2_period_start,
@@ -200,6 +213,10 @@ def main(
             )
         if not all_runs:
             report = build_empty_report(title, vo2_measurements, vo2_period_start, effective_report_date)
+            if missing_distance:
+                report = report.replace("No running workouts yet", "No running workouts with recorded distance")
+                report = report.replace("No running workouts were returned for", "No running workouts with recorded distance were returned for")
+            report = distance_coverage_notice(report, len(missing_distance))
             write_atomic(output.resolve(), report)
             print(f"Wrote empty-workout dashboard with {len(vo2_measurements)} VO2-max measurements to {output.resolve()}")
             return 0
@@ -220,6 +237,7 @@ def main(
             vo2_measurements=vo2_measurements,
             report_date=effective_report_date,
         )
+        report = distance_coverage_notice(report, len(missing_distance))
         write_atomic(output.resolve(), report)
         scope_message = f"; excluded {excluded_runs} earlier" if excluded_runs else ""
         print(

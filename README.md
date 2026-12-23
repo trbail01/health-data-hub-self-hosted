@@ -151,3 +151,11 @@ python3 tools/build_release.py --output dist/health-hub-source.zip
 Transfer and extract that custom ZIP into a fresh application directory before
 running the installer. Do not run the installer directly in a Git checkout: the
 packager supplies the checksum manifest used by setup and resume.
+
+## Workouts without recorded distance
+
+The dashboard explicitly excludes returned runs whose distance is missing or null
+from all calculations, including counts, streaks and totals, and displays their
+count in a coverage notice. Original database records are preserved; distance is
+never guessed or set to zero. If all returned runs lack distance, an explanatory
+empty state is published. Other invalid required fields still stop publication.

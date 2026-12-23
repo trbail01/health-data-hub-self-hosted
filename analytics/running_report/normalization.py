@@ -239,13 +239,20 @@ def _first_five_k_elapsed_seconds(record: Mapping[str, Any]) -> float | None:
     return seconds if math.isfinite(seconds) and seconds > 0 else None
 
 
-def normalize_runs(records: Iterable[Mapping[str, Any]]) -> list[Run]:
+def normalize_runs(records: Iterable[Mapping[str, Any]], *, missing_distance: list[date] | None = None) -> list[Run]:
     runs: list[Run] = []
     for index, record in enumerate(records):
         if not isinstance(record, Mapping):
             raise ReportError(f"Workout at index {index} is not a JSON object.")
 
         duration = _finite_number(record, "duration", required=True)
+        if missing_distance is not None and record.get("distance") in (None, ""):
+            if duration is None or duration <= 0:
+                raise ReportError("Workout without distance must still have positive duration.")
+            if str(record.get("duration_unit", "min")).strip().lower() not in {"min", "minute", "minutes"}:
+                raise ReportError("Workout without distance uses unsupported duration unit.")
+            missing_distance.append(_parse_date(record.get("local_date")))
+            continue
         distance = _finite_number(record, "distance", required=True)
         assert duration is not None and distance is not None
         if duration <= 0 or distance <= 0:
@@ -282,6 +289,6 @@ def normalize_runs(records: Iterable[Mapping[str, Any]]) -> list[Run]:
             )
         )
 
-    if not runs:
+    if not runs and not missing_distance:
         raise ReportError("The workout response contained no running workouts.")
     return sorted(runs, key=lambda run: run.sort_key)
