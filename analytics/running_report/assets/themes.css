@@ -201,3 +201,62 @@ tbody tr.is-fastest, .is-fastest .run-dynamics-band, .is-fastest .run-weather-ba
 @media print {
   :root[data-appearance="dark"] body { background: var(--paper); }
 }
+
+/* Refraction — movement, light and perspective. */
+:root[data-season="refraction"] {
+  --ink: #302b43;
+  --muted: #665e76;
+  --paper: #f3eff6;
+  --card: #fffdfd;
+  --line: #ded7e8;
+  --forest: #594773;
+  --forest-soft: #695680;
+  --lime: #e1d4ff;
+  --lime-deep: #63517d;
+  --coral: #a24e75;
+  --hero-start: #192439;
+  --hero-middle: #433850;
+  --hero-end: #28555c;
+  --hero-copy: #e5dfef;
+  --hero-label: #d6cde7;
+  --glow: rgba(184,164,243,.22);
+  --ring: rgba(225,212,255,.12);
+  --tint: #f0ebf7;
+  --highlight: #e9e1f7;
+  --highlight-line: #b6a3d2;
+  --pace-link: #8878ac;
+  --festive: #f4c3ad;
+}
+
+:root[data-season="refraction"][data-appearance="dark"] {
+  color-scheme: dark;
+  --ink: #f0eaf8;
+  --muted: #c1b7d0;
+  --paper: #141522;
+  --card: #242638;
+  --line: #45415b;
+  --forest: #c6b7ee;
+  --forest-soft: #b8a4f3;
+  --lime: #d6c5ff;
+  --lime-deep: #d6c5ff;
+  --coral: #f4b5ca;
+  --hero-start: #171c32;
+  --hero-middle: #38304c;
+  --hero-end: #234b53;
+  --tint: #2c2940;
+  --highlight: #39334f;
+  --highlight-line: #8976b0;
+  --pace-link: #b4a4d8;
+  --shadow: 0 18px 50px rgba(0,0,0,.25);
+}
+
+:root[data-season="refraction"] .scene-refraction {
+  display: inline;
+}
+
+:root[data-season="refraction"] .hero {
+  background: linear-gradient(
+    125deg, var(--hero-start),
+    var(--hero-middle) 55%, var(--hero-end)
+  );
+}

@@ -25,6 +25,7 @@ THEME_CONTROL = """
       <option value="classic">Classic</option>
       <optgroup label="Custom themes">
         <option value="matrix">Matrix</option>
+        <option value="refraction">Refraction</option>
       </optgroup>
       <optgroup label="Seasons">
         <option value="spring">Spring</option>

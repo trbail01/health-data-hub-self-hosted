@@ -147,4 +147,36 @@
     <text x="45" y="43" opacity=".65">1010 0011 1101 0100 1011 0010 1100 0101 1010 0011 1101 0100</text>
     <text x="8" y="68" opacity=".3">0011 1010 0101 1100 0010 1011 0100 1101 0011 1010 0101 1100</text>
   </g>
+
+  <g class="scene scene-refraction">
+    <defs>
+      <linearGradient id="refraction-spectrum">
+        <stop offset="0%" stop-color="#b8a4f3"/>
+        <stop offset="30%" stop-color="#e1b3dc"/>
+        <stop offset="50%" stop-color="#f4c3ad"/>
+        <stop offset="70%" stop-color="#a2e8d7"/>
+        <stop offset="100%" stop-color="#9ac4e7"/>
+      </linearGradient>
+    </defs>
+    <g stroke="url(#refraction-spectrum)" fill="none">
+      <path d="M0 32 C180 0 310 78 500 42 S820 8 1000 30" opacity=".55"/>
+      <path d="M0 39 C180 8 310 72 500 45 S820 16 1000 39" opacity=".75"/>
+      <path d="M0 46 C180 16 310 66 500 48 S820 24 1000 48"/>
+      <path d="M0 53 C180 24 310 60 500 51 S820 32 1000 57" opacity=".8"/>
+      <path d="M0 60 C180 32 310 54 500 54 S820 40 1000 66" opacity=".6"/>
+      <path d="M0 67 C180 40 310 48 500 57 S820 48 1000 75" opacity=".4"/>
+    </g>
+    <g stroke="#e6dcff" stroke-width="1.2">
+      <path d="M500 8 L540 69 L460 69 Z"
+        fill="#ddd0ff" fill-opacity=".09"/>
+      <path d="M500 8 L511 49 L540 69 M511 49 L460 69"
+        opacity=".55"/>
+    </g>
+    <g fill="#f4c3ad" stroke="none">
+      <circle cx="180" cy="23" r="2"/>
+      <circle cx="360" cy="63" r="1.5"/>
+      <circle cx="670" cy="24" r="2"/>
+      <circle cx="845" cy="53" r="1.5"/>
+    </g>
+  </g>
 </svg>
