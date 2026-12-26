@@ -142,4 +142,9 @@
     <use href="#theme-tree" x="460" y="5" width="75" height="75"/><use href="#theme-gift" x="520" y="40" width="35" height="35" class="accent"/>
     <use href="#theme-gift" x="710" y="30" width="43" height="43" class="accent"/><use href="#theme-tree" x="880" y="12" width="65" height="65"/>
   </g>
+  <g class="scene scene-matrix" fill="currentColor" stroke="none" font-family="monospace" font-size="15" letter-spacing="6">
+    <text x="20" y="19" opacity=".35">0101 1100 0010 1011 0100 1101 0011 1010 0101 1100 0010 1011</text>
+    <text x="45" y="43" opacity=".65">1010 0011 1101 0100 1011 0010 1100 0101 1010 0011 1101 0100</text>
+    <text x="8" y="68" opacity=".3">0011 1010 0101 1100 0010 1011 0100 1101 0011 1010 0101 1100</text>
+  </g>
 </svg>

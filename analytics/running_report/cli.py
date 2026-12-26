@@ -35,7 +35,7 @@ def distance_coverage_notice(report: str, count: int) -> str:
         "The original workouts remain stored. Statistics describe only runs with recorded distance."
     )
     print(f"Report coverage: {message}")
-    notice = f'<div role="status" style="margin:18px 0;padding:16px;border-radius:12px;background:#fff7e7;color:#634817;font-size:.9rem">{message}</div>'
+    notice = f'<div role="status" class="coverage-notice">{message}</div>'
     return report.replace('</section>', '</section>' + notice, 1)
 
 def write_atomic(path: Path, contents: str) -> None:

@@ -23,6 +23,10 @@ THEME_CONTROL = """
     <select id="dashboard-theme" aria-describedby="theme-help">
       <option value="auto">Automatic</option>
       <option value="classic">Classic</option>
+      <optgroup label="Custom themes">
+        <option value="dark">Dark</option>
+        <option value="matrix">Matrix</option>
+      </optgroup>
       <optgroup label="Seasons">
         <option value="spring">Spring</option>
         <option value="summer">Summer</option>

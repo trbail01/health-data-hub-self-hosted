@@ -15,7 +15,7 @@ function applyTheme() {
   root.dataset.season = active.season;
   root.dataset.holiday = active.holiday;
   const label = document.getElementById("theme-current");
-  const text = active.season === "classic" ? "Classic" : seasonNames[active.season] +
+  const text = active.season === "classic" ? "Classic" : Object.hasOwn(customThemes, active.season) ? customThemes[active.season] : seasonNames[active.season] +
     (active.holiday ? " · " + celebrations[active.holiday].name : "");
   if (label && label.textContent !== text) label.textContent = text;
 }

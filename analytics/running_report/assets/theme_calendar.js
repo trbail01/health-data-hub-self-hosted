@@ -1,5 +1,6 @@
 // Presentation calendar only. Dates never filter or modify workout data.
 const seasonNames = {spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter"};
+const customThemes = {dark: "Dark", matrix: "Matrix"};
 const celebrations = {
   "new-year": {name: "New Year's", season: "winter"},
   valentine: {name: "Valentine's Day", season: "winter"},
@@ -70,10 +71,11 @@ function holidayFor(day) {
 
 function validTheme(value) {
   return value === "auto" || value === "classic" ||
-    Object.hasOwn(seasonNames, value) || Object.hasOwn(celebrations, value);
+    Object.hasOwn(customThemes, value) || Object.hasOwn(seasonNames, value) || Object.hasOwn(celebrations, value);
 }
 
 function resolveTheme(day, choice, holidays) {
+  if (Object.hasOwn(customThemes, choice)) return {season: choice, holiday: ""};
   if (choice === "classic") return {season: "classic", holiday: ""};
   if (Object.hasOwn(seasonNames, choice)) return {season: choice, holiday: ""};
   if (Object.hasOwn(celebrations, choice)) return {season: celebrations[choice].season, holiday: choice};

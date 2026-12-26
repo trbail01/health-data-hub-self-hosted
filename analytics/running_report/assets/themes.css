@@ -1,5 +1,6 @@
 /* Shared presentation tokens. Classic retains the original forest/lime look. */
 :root {
+  color-scheme: light;
   --ink: #152a2c; --muted: #627173; --paper: #f2f3ed; --card: #fffefa;
   --line: #dce2da; --forest: #0e3b37; --forest-soft: #1d5750;
   --lime: #d8ff72; --lime-deep: #4d6d19; --coral: #ff765f;
@@ -49,6 +50,49 @@
   --tint: #eff4f9; --highlight: #e1eff8; --highlight-line: #9abbd4;
   --pace-link: #90a9be; --festive: #ffb5bb;
 }
+/* Custom palettes use bright accents on dark surfaces. Featured card backgrounds
+   are separate from accents because --forest also colors text and chart marks. */
+:root[data-season="dark"] {
+  color-scheme: dark;
+  --ink: #e7edf5; --muted: #a7b5c9; --paper: #10151e; --card: #1a2331;
+  --line: #36455a; --forest: #9bcaff; --forest-soft: #a9c6ee;
+  --lime: #b8d7ff; --lime-deep: #bad6fb; --coral: #ffac9c;
+  --hero-start: #172338; --hero-middle: #21354c; --hero-end: #293c58;
+  --hero-copy: #dce7f5; --hero-label: #b9cce3;
+  --glow: rgba(117, 175, 255, .1); --ring: rgba(155, 202, 255, .1);
+  --tint: #202c3c; --highlight: #283c53; --highlight-line: #637e9f;
+  --pace-link: #8da9ca; --shadow: 0 18px 50px rgba(0, 0, 0, .25);
+}
+:root[data-season="matrix"] {
+  color-scheme: dark;
+  --ink: #dcfce3; --muted: #a0bea8; --paper: #050c08; --card: #0c1b12;
+  --line: #2b5037; --forest: #73ff9c; --forest-soft: #91eaaa;
+  --lime: #9affb6; --lime-deep: #9de9b2; --coral: #f4d77b;
+  --hero-start: #061109; --hero-middle: #0d2918; --hero-end: #123920;
+  --hero-copy: #c8efd2; --hero-label: #a2d9b1;
+  --glow: rgba(73, 255, 122, .08); --ring: rgba(115, 255, 156, .1);
+  --tint: #102619; --highlight: #183a24; --highlight-line: #528660;
+  --pace-link: #6fac83; --shadow: 0 18px 50px rgba(0, 0, 0, .3);
+}
+:root:is([data-season="dark"], [data-season="matrix"]) .fastest {
+  background: var(--hero-middle); color: var(--ink);
+}
+:root:is([data-season="dark"], [data-season="matrix"]) .fastest-five-k { background: var(--hero-end); }
+:root:is([data-season="dark"], [data-season="matrix"]) .row-badge { color: var(--paper); }
+:root:is([data-season="dark"], [data-season="matrix"]) :is(.notice, .vo2-note, .coverage-notice) {
+  background: var(--tint); color: var(--ink); border-color: var(--highlight-line);
+}
+:root:is([data-season="dark"], [data-season="matrix"]) .comparison.good { color: var(--forest); background: var(--highlight); }
+:root:is([data-season="dark"], [data-season="matrix"]) .comparison.quiet { color: var(--muted); background: var(--tint); }
+:root:is([data-season="dark"], [data-season="matrix"]) .weather-detail small { color: var(--muted); }
+:root:is([data-season="dark"], [data-season="matrix"]) .weather-rain-track { background: var(--line); }
+:root:is([data-season="dark"], [data-season="matrix"]) .weather-rain-track.missing {
+  background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 6px);
+}
+:root[data-season="matrix"] :is(h1, h2, .card-kicker, .theme-current) {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+.coverage-notice { margin: 18px 0; padding: 16px; border-radius: 12px; background: #fff7e7; color: #634817; font-size: .9rem; }
 /* Color changes reach the charts, highlighted runs, weather and empty state. */
 body { background: radial-gradient(circle at 12% 0%, var(--glow), transparent 28rem), var(--paper); }
 .hero { background: linear-gradient(135deg, var(--hero-start), var(--hero-middle) 72%, var(--hero-end)); }
@@ -100,6 +144,8 @@ tbody tr.is-fastest, .is-fastest .run-dynamics-band, .is-fastest .run-weather-ba
 .theme-art .solid { fill: currentColor; stroke: none; }
 .theme-art .fine { opacity: .4; }
 :root[data-season="classic"] .theme-art { display: none; }
+:root[data-season="dark"] .theme-art { display: none; }
+:root[data-season="matrix"] .scene-matrix { display: inline; }
 :root[data-season="spring"][data-holiday=""] .scene-spring,
 :root[data-season="summer"][data-holiday=""] .scene-summer,
 :root[data-season="autumn"][data-holiday=""] .scene-autumn,
@@ -138,4 +184,9 @@ tbody tr.is-fastest, .is-fastest .run-dynamics-band, .is-fastest .run-weather-ba
   .theme-toolbar, .theme-art { display: none; }
   :root:not([data-season="classic"]) .hero { padding-bottom: 28px; }
   body { background: white; }
+}
+/* Dark has no decorative strip, including on the first-use dashboard. */
+:root[data-season="dark"] .hero { padding-bottom: 32px; }
+@media print {
+  :root:is([data-season="dark"], [data-season="matrix"]) body { background: var(--paper); }
 }
