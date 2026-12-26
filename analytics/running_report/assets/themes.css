@@ -50,18 +50,30 @@
   --tint: #eff4f9; --highlight: #e1eff8; --highlight-line: #9abbd4;
   --pace-link: #90a9be; --festive: #ffb5bb;
 }
-/* Custom palettes use bright accents on dark surfaces. Featured card backgrounds
-   are separate from accents because --forest also colors text and chart marks. */
-:root[data-season="dark"] {
+/* Appearance changes surfaces and readable accents without replacing seasonal
+   hero colors or celebration artwork. Matrix supplies its own palette below. */
+:root[data-appearance="dark"] {
   color-scheme: dark;
-  --ink: #e7edf5; --muted: #a7b5c9; --paper: #10151e; --card: #1a2331;
-  --line: #36455a; --forest: #9bcaff; --forest-soft: #a9c6ee;
-  --lime: #b8d7ff; --lime-deep: #bad6fb; --coral: #ffac9c;
-  --hero-start: #172338; --hero-middle: #21354c; --hero-end: #293c58;
-  --hero-copy: #dce7f5; --hero-label: #b9cce3;
-  --glow: rgba(117, 175, 255, .1); --ring: rgba(155, 202, 255, .1);
+  --ink: #e7edf5; --muted: #b0bdce; --paper: #10151e; --card: #1a2331;
+  --line: #36455a; --forest: var(--lime); --forest-soft: var(--lime);
+  --lime-deep: var(--lime); --coral: var(--festive);
   --tint: #202c3c; --highlight: #283c53; --highlight-line: #637e9f;
-  --pace-link: #8da9ca; --shadow: 0 18px 50px rgba(0, 0, 0, .25);
+  --pace-link: #9db6d4; --shadow: 0 18px 50px rgba(0, 0, 0, .25);
+}
+:root[data-appearance="dark"]:is([data-season="classic"], [data-season="spring"]) {
+  --paper: #101914; --card: #19271e; --tint: #213329;
+  --highlight: #2a4233; --line: #3c5845; --highlight-line: #6b8a70;
+  --muted: #b4c5b9; --pace-link: #a5c5ae;
+}
+:root[data-appearance="dark"][data-season="summer"] {
+  --paper: #101a20; --card: #182b35; --tint: #203642;
+  --highlight: #294551; --line: #3c5866; --highlight-line: #6d8f9f;
+  --muted: #b0c6d0; --pace-link: #9dbfcd;
+}
+:root[data-appearance="dark"][data-season="autumn"] {
+  --paper: #1b1512; --card: #2a211b; --tint: #372b22;
+  --highlight: #483729; --line: #604a39; --highlight-line: #a08061;
+  --muted: #cdbdae; --pace-link: #ccb292;
 }
 :root[data-season="matrix"] {
   color-scheme: dark;
@@ -74,19 +86,19 @@
   --tint: #102619; --highlight: #183a24; --highlight-line: #528660;
   --pace-link: #6fac83; --shadow: 0 18px 50px rgba(0, 0, 0, .3);
 }
-:root:is([data-season="dark"], [data-season="matrix"]) .fastest {
+:root[data-appearance="dark"] .fastest {
   background: var(--hero-middle); color: var(--ink);
 }
-:root:is([data-season="dark"], [data-season="matrix"]) .fastest-five-k { background: var(--hero-end); }
-:root:is([data-season="dark"], [data-season="matrix"]) .row-badge { color: var(--paper); }
-:root:is([data-season="dark"], [data-season="matrix"]) :is(.notice, .vo2-note, .coverage-notice) {
+:root[data-appearance="dark"] .fastest-five-k { background: var(--hero-end); }
+:root[data-appearance="dark"] .row-badge { color: var(--paper); }
+:root[data-appearance="dark"] :is(.notice, .vo2-note, .coverage-notice) {
   background: var(--tint); color: var(--ink); border-color: var(--highlight-line);
 }
-:root:is([data-season="dark"], [data-season="matrix"]) .comparison.good { color: var(--forest); background: var(--highlight); }
-:root:is([data-season="dark"], [data-season="matrix"]) .comparison.quiet { color: var(--muted); background: var(--tint); }
-:root:is([data-season="dark"], [data-season="matrix"]) .weather-detail small { color: var(--muted); }
-:root:is([data-season="dark"], [data-season="matrix"]) .weather-rain-track { background: var(--line); }
-:root:is([data-season="dark"], [data-season="matrix"]) .weather-rain-track.missing {
+:root[data-appearance="dark"] .comparison.good { color: var(--forest); background: var(--highlight); }
+:root[data-appearance="dark"] .comparison.quiet { color: var(--muted); background: var(--tint); }
+:root[data-appearance="dark"] .weather-detail small { color: var(--muted); }
+:root[data-appearance="dark"] .weather-rain-track { background: var(--line); }
+:root[data-appearance="dark"] .weather-rain-track.missing {
   background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 6px);
 }
 :root[data-season="matrix"] :is(h1, h2, .card-kicker, .theme-current) {
@@ -144,7 +156,6 @@ tbody tr.is-fastest, .is-fastest .run-dynamics-band, .is-fastest .run-weather-ba
 .theme-art .solid { fill: currentColor; stroke: none; }
 .theme-art .fine { opacity: .4; }
 :root[data-season="classic"] .theme-art { display: none; }
-:root[data-season="dark"] .theme-art { display: none; }
 :root[data-season="matrix"] .scene-matrix { display: inline; }
 :root[data-season="spring"][data-holiday=""] .scene-spring,
 :root[data-season="summer"][data-holiday=""] .scene-summer,
@@ -185,8 +196,8 @@ tbody tr.is-fastest, .is-fastest .run-dynamics-band, .is-fastest .run-weather-ba
   :root:not([data-season="classic"]) .hero { padding-bottom: 28px; }
   body { background: white; }
 }
-/* Dark has no decorative strip, including on the first-use dashboard. */
-:root[data-season="dark"] .hero { padding-bottom: 32px; }
+/* Classic has no artwork in either appearance. */
+:root[data-season="classic"] .hero { padding-bottom: 32px; }
 @media print {
-  :root:is([data-season="dark"], [data-season="matrix"]) body { background: var(--paper); }
+  :root[data-appearance="dark"] body { background: var(--paper); }
 }

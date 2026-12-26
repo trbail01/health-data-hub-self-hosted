@@ -1,6 +1,28 @@
 // Presentation calendar only. Dates never filter or modify workout data.
 const seasonNames = {spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter"};
-const customThemes = {dark: "Dark", matrix: "Matrix"};
+const customThemes = {matrix: "Matrix"};
+
+function validAppearance(value) {
+  return ["system", "light", "dark"].includes(value);
+}
+
+function themePreferences(saved) {
+  const result = {theme: "auto", appearance: "system", holidays: true};
+  if (!saved || typeof saved !== "object") return result;
+  if (typeof saved.holidays === "boolean") result.holidays = saved.holidays;
+  if (saved.theme === "dark") return {...result, theme: "classic", appearance: "dark"};
+  if (validTheme(saved.theme)) {
+    result.theme = saved.theme;
+    // Existing themes were light; only new visitors default to System.
+    result.appearance = validAppearance(saved.appearance) ? saved.appearance : "light";
+  }
+  return result;
+}
+
+function resolveAppearance(theme, appearance, systemDark) {
+  return theme === "matrix" || appearance === "dark" ||
+    (appearance === "system" && systemDark) ? "dark" : "light";
+}
 const celebrations = {
   "new-year": {name: "New Year's", season: "winter"},
   valentine: {name: "Valentine's Day", season: "winter"},
@@ -70,8 +92,8 @@ function holidayFor(day) {
 }
 
 function validTheme(value) {
-  return value === "auto" || value === "classic" ||
-    Object.hasOwn(customThemes, value) || Object.hasOwn(seasonNames, value) || Object.hasOwn(celebrations, value);
+  return typeof value === "string" && (value === "auto" || value === "classic" ||
+    Object.hasOwn(customThemes, value) || Object.hasOwn(seasonNames, value) || Object.hasOwn(celebrations, value));
 }
 
 function resolveTheme(day, choice, holidays) {

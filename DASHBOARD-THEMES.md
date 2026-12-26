@@ -41,7 +41,7 @@ March 15–17. Back to School is a decorative window, not a school schedule.
 ## Choosing a theme
 
 Use the **Theme** selector to choose Automatic, Classic, any of the four seasons,
-or any celebration, plus **Dark** and **Matrix** under Custom themes. A manually chosen season has no holiday overlay. A manually
+or any celebration, plus **Matrix** under Custom themes. A manually chosen season has no holiday overlay. A manually
 chosen celebration uses its associated seasonal palette and stays selected until
 you change it. **Classic** uses the original forest-and-lime palette without art.
 
@@ -74,16 +74,25 @@ file or container image does not acquire themes simply because source code was
 updated elsewhere. Self-hosted installations still need a planned update of their
 analytics image; the fresh-install wizard is not an upgrade tool.
 
-## Custom themes
+## Appearance and custom themes
 
-**Dark** uses charcoal surfaces with blue accents. **Matrix** uses near-black
-surfaces, green accents, monospace headings and a static binary-code header strip.
-Both cover cards, charts, tables, weather, notices and empty dashboards. They
-override seasonal and holiday styling until you choose another theme. Automatic
-remains the default; operating-system dark mode does not override your selection.
-Selections use the existing browser preference, so older saved themes still work.
+Choose **System**, **Light**, or **Dark** independently of the theme. System
+follows your device preference and responds while the page is open. New visitors
+start with Automatic + System. Each season, celebration and Classic supports
+both appearances: Dark adjusts surfaces and text while keeping seasonal accents
+and holiday artwork. Christmas + Dark, for example, retains its trees and gifts.
 
-These are built-in presets, not a user theme editor or a CSS upload feature.
-Additional presets can extend the theme registry and CSS tokens in
-`running_report/assets/` (under `analytics/` in self-hosted). Keep contrast checks
-and generated-report tests with any new palette.
+**Matrix** uses near-black surfaces, green accents, monospace headings and a
+static binary-code header strip. It is always dark; the Appearance selector is
+disabled with an explanation. Switching away restores your previous appearance
+preference, including System. No animation or additional downloads are needed.
+
+Existing saved Dark selections migrate to Classic + Dark. Other saved themes
+retain Light appearance until changed, so this update does not unexpectedly
+change their appearance. Both preferences are stored in the browser; if storage
+is blocked, controls still work for the current page. With JavaScript disabled,
+the existing light seasonal fallback remains available.
+
+This is not a user theme editor or CSS upload feature. Additional presets can
+extend the registry and CSS tokens in `running_report/assets/` (under `analytics/`
+in self-hosted). Keep contrast and generated-report checks with new palettes.

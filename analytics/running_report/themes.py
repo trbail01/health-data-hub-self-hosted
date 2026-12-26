@@ -24,7 +24,6 @@ THEME_CONTROL = """
       <option value="auto">Automatic</option>
       <option value="classic">Classic</option>
       <optgroup label="Custom themes">
-        <option value="dark">Dark</option>
         <option value="matrix">Matrix</option>
       </optgroup>
       <optgroup label="Seasons">
@@ -46,10 +45,17 @@ THEME_CONTROL = """
         <option value="christmas">Christmas</option>
       </optgroup>
     </select>
+    <label for="dashboard-appearance">Appearance</label>
+    <select id="dashboard-appearance" aria-describedby="appearance-help">
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
     <label class="theme-holidays"><input type="checkbox" id="theme-holidays" checked>
       Holidays in Auto</label>
   </div>
   <span id="theme-help" class="theme-help">Automatic follows your local date · Northern Hemisphere / U.S. holidays</span>
+  <span id="appearance-help" class="theme-help">System follows your device's light or dark appearance.</span>
 </div>
 """
 
