@@ -472,3 +472,25 @@ The API and dashboard bind to `127.0.0.1`; PostgreSQL and the webhook have no
 published ports. This is a local preview without public dashboard authentication.
 Phone synchronization requires a separately configured, reachable HTTPS endpoint;
 the iPhone's localhost is not the Mac. No automatic upgrade procedure is supplied.
+
+## Deploy the Fastest 10K update on an existing Mac installation
+
+This specific update adds an optional API result without a database migration.
+After pulling the repository using the routine update procedure above, run:
+
+```bash
+cd "$HOME/Projects/health-data-hub-local" &&
+docker build -t healthhub-backend:local ./backend &&
+docker build -t healthhub-analytics:local ./analytics &&
+docker compose -f compose.local.yaml up -d --no-deps --force-recreate \
+  --wait --wait-timeout 240 api &&
+docker compose -f compose.local.yaml up -d --no-deps --force-recreate \
+  --wait --wait-timeout 240 reports webhook &&
+docker compose -f compose.local.yaml ps
+```
+
+Keep the existing data volume and credentials; do not rerun initialization.
+Refresh the dashboard after report generation. Each 5K/10K card is hidden if
+there is no valid timing in the report period, even when a workout's total
+distance is long enough. No reimport is needed if matching distance samples
+are already stored. The API must be updated before 10K timing can appear.

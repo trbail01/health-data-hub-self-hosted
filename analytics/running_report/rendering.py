@@ -12,10 +12,10 @@ from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 
 from .metrics import (
-    FIVE_K_DISTANCE_MI,
+    KILOMETERS_PER_MILE,
     aggregate_pace,
     average_available,
-    fastest_five_k,
+    fastest_distance_effort,
     format_date,
     format_duration,
     format_pace,
@@ -506,35 +506,28 @@ def _running_dynamics_details(dynamics: RunningDynamics) -> str:
     return '<div class="dynamics-grid">' + "".join(details) + "</div>"
 
 
-def _fastest_five_k_card(runs: Sequence[Run]) -> str:
-    run = fastest_five_k(runs)
+def _fastest_distance_card(runs: Sequence[Run], kilometers: int) -> str:
+    run = fastest_distance_effort(runs, kilometers)
     if run is None:
-        content = (
-            '<h2>No 5K time available</h2>'
-            '<p class="feature-note">No runs with sufficient distance timing '
-            'in this report period.</p>'
-        )
-    else:
-        assert run.first_5k_elapsed_seconds is not None
-        minutes = run.first_5k_elapsed_seconds / 60.0
-        content = (
-            f'<h2>{format_date(run.local_date)}</h2>'
-            f'<p class="fastest-pace">{format_duration(minutes)} '
-            '<span>elapsed</span></p>'
-            '<div class="feature-meta">'
-            f'<span><strong>{format_start_time(run.start_date)}</strong> start time</span>'
-            f'<span><strong>{format_pace(minutes / FIVE_K_DISTANCE_MI)}</strong> / mile for 5K</span>'
-            f'<span><strong>{run.distance_mi:.2f}</strong> mi full workout</span>'
-            f'<span><strong>{_heart_rate(run.average_heart_rate)}</strong> workout avg bpm</span>'
-            '</div>'
-            '<p class="feature-note">Workout start → 5.00 km · Stops included<br>'
-            'Estimated from distance samples · This report period</p>'
-        )
+        return ""
+    seconds = getattr(run, f"first_{kilometers}k_elapsed_seconds")
+    minutes = seconds / 60.0
+    distance_mi = kilometers / KILOMETERS_PER_MILE
+    name = "five" if kilometers == 5 else "ten"
     return (
-        '<article class="card fastest fastest-five-k" '
-        'aria-labelledby="fastest-five-k-title">'
-        '<p class="card-kicker" id="fastest-five-k-title">Fastest 5K</p>'
-        f'{content}</article>'
+        f'<article class="card fastest fastest-{name}-k" '
+        f'aria-labelledby="fastest-{name}-k-title">'
+        f'<p class="card-kicker" id="fastest-{name}-k-title">Fastest {kilometers}K</p>'
+        f'<h2>{format_date(run.local_date)}</h2>'
+        f'<p class="fastest-pace">{format_duration(minutes)} <span>elapsed</span></p>'
+        '<div class="feature-meta">'
+        f'<span><strong>{format_start_time(run.start_date)}</strong> start time</span>'
+        f'<span><strong>{format_pace(minutes / distance_mi)}</strong> / mile for {kilometers}K</span>'
+        f'<span><strong>{run.distance_mi:.2f}</strong> mi full workout</span>'
+        f'<span><strong>{_heart_rate(run.average_heart_rate)}</strong> workout avg bpm</span>'
+        '</div>'
+        f'<p class="feature-note">Workout start → {kilometers:.2f} km · Stops included<br>'
+        'Estimated from distance samples · This report period</p></article>'
     )
 
 
@@ -739,12 +732,12 @@ def build_report(
     .stat-distance span {{ color: #54751c; }}
     .stat-distance strong {{ color: var(--forest); }}
     .notice {{ margin: 18px 0; padding: 14px 18px; border: 1px solid #efd4a3; border-radius: 14px; background: #fff7e7; color: #634817; }}
-    .features {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; margin: 18px 0; }}
+    .features {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 18px; align-items: stretch; margin: 18px 0; }}
     .card {{ padding: clamp(22px, 4vw, 34px); border: 1px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: var(--shadow); }}
     .card-kicker {{ margin: 0; color: var(--lime-deep); font-size: .74rem; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }}
     h2 {{ margin: 6px 0 0; font-size: clamp(1.55rem, 3vw, 2.25rem); letter-spacing: -.035em; }}
     .fastest {{ padding: 24px; color: white; border: 0; background: var(--forest); }}
-    .fastest-five-k {{ background: #235b50; }}
+    .fastest-five-k, .fastest-ten-k {{ background: #235b50; }}
     .fastest .card-kicker {{ color: var(--lime); }}
     .fastest h2 {{ font-size: clamp(1.35rem, 2.2vw, 1.8rem); }}
     .fastest-pace {{ margin: 12px 0 3px; color: var(--lime); font-size: clamp(2.8rem, 5vw, 4.2rem); font-weight: 850; line-height: .9; letter-spacing: -.065em; }}
@@ -830,7 +823,7 @@ def build_report(
     }}
     @media (min-width: 721px) and (max-width: 1000px) {{
       .features {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-      .recent-form {{ grid-column: 1 / -1; }}
+      .features > :last-child:nth-child(odd) {{ grid-column: 1 / -1; }}
     }}
     @media (max-width: 720px) {{
       .shell {{ width: min(100% - 20px, 1180px); padding-top: 10px; }}
@@ -902,7 +895,8 @@ def build_report(
         </div>
       </article>
 
-      {_fastest_five_k_card(runs)}
+      {_fastest_distance_card(runs, 5)}
+      {_fastest_distance_card(runs, 10)}
 
       <article class="card recent-form">
         <p class="card-kicker">Recent form</p>

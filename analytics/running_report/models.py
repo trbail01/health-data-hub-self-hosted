@@ -110,6 +110,7 @@ class Run:
     dynamics: RunningDynamics
     weather: WorkoutWeather
     first_5k_elapsed_seconds: float | None = None
+    first_10k_elapsed_seconds: float | None = None
 
     @property
     def pace_min_per_mile(self) -> float:

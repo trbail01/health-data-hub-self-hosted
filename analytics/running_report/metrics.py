@@ -12,20 +12,25 @@ from .normalization import _parse_api_datetime
 
 KILOMETERS_PER_MILE = 1.609344
 FIVE_K_DISTANCE_MI = 5.0 / KILOMETERS_PER_MILE
+TEN_K_DISTANCE_MI = 10.0 / KILOMETERS_PER_MILE
+
+
+def fastest_distance_effort(runs: Sequence[Run], kilometers: int) -> Run | None:
+    """Rank backend opening-distance times; most recent session breaks ties."""
+    if kilometers not in (5, 10):
+        raise ValueError("Supported distances are 5K and 10K")
+    field = f"first_{kilometers}k_elapsed_seconds"
+    eligible = [run for run in runs if getattr(run, field) is not None
+                and math.isfinite(getattr(run, field)) and getattr(run, field) > 0]
+    return max(eligible, key=lambda run: (-getattr(run, field), run.sort_key), default=None)
 
 
 def fastest_five_k(runs: Sequence[Run]) -> Run | None:
-    """Rank backend first-5K elapsed times, with most recent session breaking ties."""
-    eligible = (
-        run
-        for run in runs
-        if run.first_5k_elapsed_seconds is not None and run.first_5k_elapsed_seconds > 0
-    )
-    return max(
-        eligible,
-        key=lambda run: (-(run.first_5k_elapsed_seconds or math.inf), run.sort_key),
-        default=None,
-    )
+    return fastest_distance_effort(runs, 5)
+
+
+def fastest_ten_k(runs: Sequence[Run]) -> Run | None:
+    return fastest_distance_effort(runs, 10)
 
 
 def format_pace(minutes: float) -> str:
