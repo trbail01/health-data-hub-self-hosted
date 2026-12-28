@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from psycopg import Connection
 
 from health_data_hub.api.database import DatabaseRow, fetch_all, get_connection
-from health_data_hub.api.first_five_k import load_first_five_k
+from health_data_hub.api.first_five_k import load_first_distance_efforts
 from health_data_hub.api.models import RunningWorkout
 
 router = APIRouter(tags=["workouts"])
@@ -339,9 +339,9 @@ def list_running_workouts(
         parameters,
     )
     normalized = [_normalize_workout_weather(row) for row in rows]
-    first_five_k = load_first_five_k(connection, normalized)
+    distance_efforts = load_first_distance_efforts(connection, normalized)
     return [
-        RunningWorkout.model_validate({**row, "first_5k": first_five_k.get(row["workout_id"])})
+        RunningWorkout.model_validate({**row, **distance_efforts.get(row["workout_id"], {})})
         for row in normalized
     ]
 

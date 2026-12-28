@@ -8,21 +8,22 @@ from collections.abc import Sequence
 from psycopg import Connection
 
 from health_data_hub.api.database import DatabaseRow, fetch_all
-from health_data_hub.api.models import FirstFiveK
+from health_data_hub.api.models import FirstFiveK, FirstTenK
 from health_data_hub.services.first_five_k import (
     DISTANCE_EPSILON_METERS,
     FIVE_K_METERS,
     MAX_SAMPLE_SECONDS,
     MAX_SAMPLES,
+    TEN_K_METERS,
     DistanceSample,
     distance_in_meters,
-    first_five_k_elapsed_seconds,
+    first_distance_elapsed_seconds,
 )
 
 
-def load_first_five_k(
+def load_first_distance_efforts(
     connection: Connection[DatabaseRow], workouts: Sequence[DatabaseRow]
-) -> dict[int, FirstFiveK]:
+) -> dict[int, dict[str, FirstFiveK | FirstTenK]]:
     distances: dict[int, float] = {}
     for workout in workouts:
         distance = distance_in_meters(workout.get("distance"), workout.get("distance_unit"))
@@ -73,17 +74,37 @@ def load_first_five_k(
     for row in rows:
         grouped[row["workout_id"]].append(row)
 
-    results: dict[int, FirstFiveK] = {}
+    results: dict[int, dict[str, FirstFiveK | FirstTenK]] = {}
     for workout_id, records in grouped.items():
-        elapsed = first_five_k_elapsed_seconds(
-            records[0]["workout_start_ts"],
-            records[0]["workout_end_ts"],
-            distances[workout_id],
-            [
-                DistanceSample(row["start_ts"], row["end_ts"], row["value_numeric"], row["unit"])
-                for row in records
-            ],
-        )
-        if elapsed is not None:
-            results[workout_id] = FirstFiveK(elapsed_seconds=elapsed)
+        samples = [
+            DistanceSample(row["start_ts"], row["end_ts"], row["value_numeric"], row["unit"])
+            for row in records
+        ]
+        efforts: dict[str, FirstFiveK | FirstTenK] = {}
+        for key, target, model in (
+            ("first_5k", FIVE_K_METERS, FirstFiveK),
+            ("first_10k", TEN_K_METERS, FirstTenK),
+        ):
+            elapsed = first_distance_elapsed_seconds(
+                records[0]["workout_start_ts"],
+                records[0]["workout_end_ts"],
+                distances[workout_id],
+                samples,
+                target_m=target,
+            )
+            if elapsed is not None:
+                efforts[key] = model(elapsed_seconds=elapsed)
+        if efforts:
+            results[workout_id] = efforts
     return results
+
+
+def load_first_five_k(
+    connection: Connection[DatabaseRow], workouts: Sequence[DatabaseRow]
+) -> dict[int, FirstFiveK]:
+    """Compatibility helper; the API loads both distances in one query."""
+    return {
+        key: effort
+        for key, values in load_first_distance_efforts(connection, workouts).items()
+        if isinstance(effort := values.get("first_5k"), FirstFiveK)
+    }

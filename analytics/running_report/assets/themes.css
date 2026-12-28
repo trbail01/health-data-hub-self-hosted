@@ -89,7 +89,7 @@
 :root[data-appearance="dark"] .fastest {
   background: var(--hero-middle); color: var(--ink);
 }
-:root[data-appearance="dark"] .fastest-five-k { background: var(--hero-end); }
+:root[data-appearance="dark"] :is(.fastest-five-k, .fastest-ten-k) { background: var(--hero-end); }
 :root[data-appearance="dark"] .row-badge { color: var(--paper); }
 :root[data-appearance="dark"] :is(.notice, .vo2-note, .coverage-notice) {
   background: var(--tint); color: var(--ink); border-color: var(--highlight-line);
@@ -112,7 +112,7 @@ body { background: radial-gradient(circle at 12% 0%, var(--glow), transparent 28
 .hero-copy, .hero-latest p, .feature-meta, .feature-note { color: var(--hero-copy); }
 .hero-latest span { color: var(--hero-label); }
 .hero-latest { background: rgba(0, 0, 0, .16); }
-.fastest-five-k { background: var(--forest-soft); }
+:is(.fastest-five-k, .fastest-ten-k) { background: var(--forest-soft); }
 .stat-distance { border-color: var(--highlight-line); background: linear-gradient(145deg, var(--highlight), var(--card)); }
 .stat-distance span { color: var(--lime-deep); }
 .vo2-summary > div, th, tbody tr:hover, .run-dynamics-band, .run-weather-band,

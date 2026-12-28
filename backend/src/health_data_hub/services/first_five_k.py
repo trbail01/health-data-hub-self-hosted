@@ -1,4 +1,4 @@
-"""Elapsed time from workout start to the first 5,000 recorded meters."""
+"""Elapsed time from workout start to the first 5,000 or 10,000 recorded meters."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 FIVE_K_METERS = 5_000.0
+TEN_K_METERS = 10_000.0
 DISTANCE_EPSILON_METERS = 1e-6
 MAX_SAMPLE_SECONDS = 120
 MAX_START_GAP_SECONDS = 5
@@ -44,11 +45,13 @@ def distance_in_meters(value: object, unit: object) -> float | None:
     return result if math.isfinite(result) else None
 
 
-def first_five_k_elapsed_seconds(
+def first_distance_elapsed_seconds(
     start_ts: int | None,
     end_ts: int | None,
     workout_distance_m: float,
     samples: Sequence[DistanceSample],
+    *,
+    target_m: float = FIVE_K_METERS,
 ) -> float | None:
     """Estimate the crossing within a short distance interval, never from total pace.
 
@@ -58,11 +61,12 @@ def first_five_k_elapsed_seconds(
     Gaps between samples count as elapsed time, including pauses/stationary time.
     """
     if (
-        start_ts is None
+        target_m not in (FIVE_K_METERS, TEN_K_METERS)
+        or start_ts is None
         or end_ts is None
         or end_ts <= start_ts
         or not math.isfinite(workout_distance_m)
-        or workout_distance_m < FIVE_K_METERS - DISTANCE_EPSILON_METERS
+        or workout_distance_m < target_m - DISTANCE_EPSILON_METERS
         or not samples
         or len(samples) > MAX_SAMPLES
     ):
@@ -92,7 +96,7 @@ def first_five_k_elapsed_seconds(
     total = math.fsum(distance for _, _, distance in intervals)
     # Do not scale the samples to force a result. This also rejects missing data
     # and accidentally combined sources even when an early crossing is possible.
-    if total < FIVE_K_METERS - DISTANCE_EPSILON_METERS or abs(total - workout_distance_m) > max(
+    if total < target_m - DISTANCE_EPSILON_METERS or abs(total - workout_distance_m) > max(
         5, workout_distance_m * 0.01
     ):
         return None
@@ -100,8 +104,18 @@ def first_five_k_elapsed_seconds(
     cumulative = 0.0
     for left, right, distance in intervals:
         following = cumulative + distance
-        if distance > 0 and following >= FIVE_K_METERS - DISTANCE_EPSILON_METERS:
-            fraction = min(1.0, (FIVE_K_METERS - cumulative) / distance)
+        if distance > 0 and following >= target_m - DISTANCE_EPSILON_METERS:
+            fraction = min(1.0, (target_m - cumulative) / distance)
             return (left - start_ts) + fraction * (right - left)
         cumulative = following
     return None
+
+
+def first_five_k_elapsed_seconds(
+    start_ts: int | None,
+    end_ts: int | None,
+    workout_distance_m: float,
+    samples: Sequence[DistanceSample],
+) -> float | None:
+    """Compatibility entry point for the first 5 km."""
+    return first_distance_elapsed_seconds(start_ts, end_ts, workout_distance_m, samples)

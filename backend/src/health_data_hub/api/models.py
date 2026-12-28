@@ -124,6 +124,14 @@ class FirstFiveK(ApiModel):
     estimated: Literal[True] = True
 
 
+class FirstTenK(ApiModel):
+    distance_m: Literal[10000] = 10000
+    elapsed_seconds: Annotated[float, Field(gt=0, allow_inf_nan=False)]
+    time_basis: Literal["elapsed"] = "elapsed"
+    method: Literal["distance_samples"] = "distance_samples"
+    estimated: Literal[True] = True
+
+
 class RunningWorkout(ApiModel):
     workout_id: int
     start_date: str | None
@@ -177,6 +185,7 @@ class RunningWorkout(ApiModel):
     weather_timestamp: datetime | None
     weather_workout_summary: dict[str, Any] = Field(default_factory=dict)
     first_5k: FirstFiveK | None = None
+    first_10k: FirstTenK | None = None
 
 
 class ActivityDay(ApiModel):

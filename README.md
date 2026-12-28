@@ -162,3 +162,18 @@ from all calculations, including counts, streaks and totals, and displays their
 count in a coverage notice. Original database records are preserved; distance is
 never guessed or set to zero. If all returned runs lack distance, an explanatory
 empty state is published. Other invalid required fields still stop publication.
+
+## Fastest 5K and 10K
+
+Performance highlights show Fastest 5K and Fastest 10K independently when the
+backend provides valid elapsed timing for that distance in the report period.
+Unavailable cards are hidden. Times cover workout start to 5 or 10 km, including
+stops, with the crossing estimated from matching distance samples; they are not
+whole-workout pace projections or fastest rolling segments. A long enough run
+alone does not guarantee timing data. Current iOS-only sync does not upload
+these samples; XML imports can supply them. No schema change or reimport is
+required for existing qualifying samples.
+
+This update changes both bundled backend and analytics code. Rebuild both images
+and recreate the API, reports and webhook services; updating analytics alone
+cannot provide the new backend timing field. See the [Mac update instructions](MAC-LOCAL.md#deploy-the-fastest-10k-update-on-an-existing-mac-installation).

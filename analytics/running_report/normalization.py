@@ -217,13 +217,13 @@ def _running_dynamics_from_record(record: Mapping[str, Any]) -> RunningDynamics:
     )
 
 
-def _first_five_k_elapsed_seconds(record: Mapping[str, Any]) -> float | None:
-    """Accept the backend's elapsed first-5K result; never infer one from totals."""
-    result = record.get("first_5k")
+def _first_distance_elapsed_seconds(record: Mapping[str, Any], kilometers: int) -> float | None:
+    """Accept the backend's elapsed distance result; never infer one from totals."""
+    result = record.get(f"first_{kilometers}k")
     if not isinstance(result, Mapping):
         return None
     if (
-        result.get("distance_m") != 5000
+        result.get("distance_m") != kilometers * 1000
         or result.get("time_basis") != "elapsed"
         or result.get("method") != "distance_samples"
         or result.get("estimated") is not True
@@ -285,7 +285,8 @@ def normalize_runs(records: Iterable[Mapping[str, Any]], *, missing_distance: li
                 maximum_heart_rate=_finite_number(record, "maximum_heart_rate"),
                 dynamics=_running_dynamics_from_record(record),
                 weather=_weather_from_record(record),
-                first_5k_elapsed_seconds=_first_five_k_elapsed_seconds(record),
+                first_5k_elapsed_seconds=_first_distance_elapsed_seconds(record, 5),
+                first_10k_elapsed_seconds=_first_distance_elapsed_seconds(record, 10),
             )
         )
 
