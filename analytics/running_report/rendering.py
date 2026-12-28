@@ -31,6 +31,7 @@ from .models import (
     RunningDynamics,
     VO2Measurement,
 )
+from .soundtrack import SOUNDTRACK_HTML
 from .themes import THEME_ART, THEME_CONTROL, THEME_CSS, THEME_SCRIPT, season_for
 from .weather import (
     WEATHER_CSS,
@@ -873,6 +874,7 @@ def build_report(
       </div>
       {THEME_ART}
     </section>
+    {SOUNDTRACK_HTML}
 
     {coverage_notice}
 

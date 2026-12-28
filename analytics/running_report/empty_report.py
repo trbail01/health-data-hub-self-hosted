@@ -5,6 +5,7 @@ from typing import Sequence
 
 from .models import VO2Measurement
 from .rendering import _vo2_section
+from .soundtrack import SOUNDTRACK_HTML
 from .themes import THEME_ART, THEME_CONTROL, THEME_CSS, THEME_SCRIPT, season_for
 
 
@@ -29,6 +30,7 @@ svg {{ max-width:100%; height:auto; }}
 </style>{THEME_SCRIPT}</head><body><main class="empty-report">
 {THEME_CONTROL}
 <section class="hero" aria-labelledby="report-title"><h1 id="report-title">{title}</h1>{THEME_ART}</section>
+    {SOUNDTRACK_HTML}
 <section role="status"><h2>No running workouts yet</h2>
 <p>No running workouts were returned for {start.isoformat()} through {end.isoformat()}.</p>
 <p>Import your Apple Health export or synchronize your workouts to populate this dashboard.
