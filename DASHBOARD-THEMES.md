@@ -41,7 +41,7 @@ March 15–17. Back to School is a decorative window, not a school schedule.
 ## Choosing a theme
 
 Use the **Theme** selector to choose Automatic, Classic, any of the four seasons,
-or any celebration, plus **Matrix** under Custom themes. A manually chosen season has no holiday overlay. A manually
+or any celebration, plus **Matrix** and **Refraction** under Custom themes. A manually chosen season has no holiday overlay. A manually
 chosen celebration uses its associated seasonal palette and stays selected until
 you change it. **Classic** uses the original forest-and-lime palette without art.
 
@@ -86,6 +86,13 @@ and holiday artwork. Christmas + Dark, for example, retains its trees and gifts.
 static binary-code header strip. It is always dark; the Appearance selector is
 disabled with an explanation. Switching away restores your previous appearance
 preference, including System. No animation or additional downloads are needed.
+
+**Refraction** uses lavender, teal and peach accents, with a static prism
+and flowing spectrum artwork in the header strip. It is a standalone custom
+theme without seasonal or holiday overlays. Refraction supports Light, Dark
+and System appearance settings independently. Theme and appearance preferences
+are saved in the browser using the existing preference controls. All artwork
+and styling are bundled locally, with no external requests or animation.
 
 Existing saved Dark selections migrate to Classic + Dark. Other saved themes
 retain Light appearance until changed, so this update does not unexpectedly
