@@ -1,10 +1,166 @@
-# Publishing walkthrough
+# Maintainer release guide
 
 This public distribution contains a reviewed source subset and no private
-development Git history. For subsequent releases, skip repository creation.
+development Git history. For an existing repository, use the repeatable procedure
+below. The detailed sections afterward cover first-time setup and release testing.
 
 Repository: `trbail01/health-data-hub-self-hosted`.
-Candidate version: `0.2.0-alpha.1`. Scope: Rocky Linux 9 x86_64, SSH access only.
+The [VERSION](VERSION) file is authoritative; never copy an old version number
+from release notes. Scope: Rocky Linux 9 x86_64, SSH-tunnel access only.
+
+## Publish a new version: repeatable checklist
+
+Pushing Git commits does **not** publish new images or installers. The manual
+workflow publishes container images and prepares files for review; the final
+GitHub Release is a separate step. Existing installations are not upgraded by
+publishing a release.
+
+1. **Prepare the source.** Bring over reviewed backend/analytics changes, keeping
+   the public distribution boundary and licenses intact. Check the working tree
+   and branch before pulling. Resolve local changes rather than resetting them.
+   Do not recreate the repository for each release.
+
+   In PowerShell, from the self-hosted repository:
+
+   ```powershell
+   git status --short
+   git branch --show-current
+   git pull --ff-only origin main
+   Get-Content VERSION
+   ```
+
+2. **Choose a new, unused version.** Check existing GitHub release tags and both
+   GHCR image tags. For example, after `0.2.0-alpha.2`, the next candidate might
+   be `0.2.0-alpha.3`; this is an example, not a number to reuse. Set the variable
+   below to the version you selected. Review the distribution and dependencies,
+   then run the checks. Stop if a check fails.
+
+   ```powershell
+   $releaseVersion = '0.2.0-alpha.3' # Replace with your next unused version.
+   Set-Content -Path VERSION -Value $releaseVersion -Encoding ascii
+   python -m unittest discover -s tests -v
+   if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
+   python tools/check_distribution.py
+   if ($LASTEXITCODE -ne 0) { throw 'Distribution checks failed' }
+   git diff --check
+   if ($LASTEXITCODE -ne 0) { throw 'Diff checks failed' }
+   git diff -- VERSION
+   git add VERSION
+   git commit -m "Prepare $releaseVersion release"
+   if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
+   git push origin main
+   if ($LASTEXITCODE -ne 0) { throw 'Push failed' }
+   git rev-parse HEAD
+   ```
+
+   Record the commit SHA. Other reviewed changes should already be committed.
+
+3. **Run the build.** Open [Actions](https://github.com/trbail01/health-data-hub-self-hosted/actions),
+   select **Prepare versioned images and installer**, and run it on `main`.
+   Approve the `distribution-release` environment if reviewers are configured.
+   Check that the run's commit is the intended release commit. The workflow builds
+   `linux/amd64` images, checks imports/dependencies, pushes both images, and
+   creates installer/source ZIPs. It does not publish a GitHub Release.
+
+   If either image was pushed before a failure, increment VERSION before another
+   build attempt. Do not overwrite an existing image tag. Investigate registry
+   errors rather than treating them as evidence a version is unused.
+
+4. **Download the artifact.** From the successful run, download **release-review**
+   and extract it. Upload its nine files listed below, not the outer artifact ZIP.
+   Keep all files from the same workflow run; do not mix checksums or image
+   references from different builds. Artifact retention is currently 30 days.
+
+5. **Review and test.** Review package inventories/licenses and ensure both image
+   packages are public. Verify anonymous digest pulls and a fresh Rocky install
+   using this run's `health-hub-install.zip` (see sections 5 and 6 below).
+   Compare ZIP hashes with `SHA256SUMS`; on PowerShell use
+   `Get-FileHash .\health-hub-install.zip -Algorithm SHA256`. On Linux, with both
+   ZIPs and the checksum file together, use `sha256sum --check SHA256SUMS`.
+   Record checks actually completed, along with any failures or untested areas.
+
+6. **Draft the release.** Open [Releases](https://github.com/trbail01/health-data-hub-self-hosted/releases)
+   and draft a new release. Create tag `v<VERSION>` pointing at the exact commit
+   used by the successful build, even if `main` has moved since then. If using a
+   pre-existing tag, confirm it points to that same commit. Use title
+   `Health Data Hub Self-Hosted <VERSION>` and mark an alpha as a **prerelease**.
+   Attach all nine generated files and fill in the description template below.
+
+7. **Publish after acceptance checks pass.** Verify the uploaded filenames and
+   ZIP hashes against the tested artifact. Publish the draft, then check the
+   downloads and anonymous image pulls while signed out. Keep the reviewed
+   workflow URL and commit SHA in the release notes. Tell users to download
+   **health-hub-install.zip**, not GitHub's automatic source archives.
+
+## Exactly which files to attach
+
+Attach **all nine files** extracted from `release-review`:
+
+| File | Purpose |
+| --- | --- |
+| `health-hub-install.zip` | Fresh-server installer pinned to the published image digests; the normal user download |
+| `health-hub-source.zip` | Reviewed, allowlisted source bundle with its generated manifest; can build images locally |
+| `SHA256SUMS` | Checksums for the two custom ZIPs |
+| `backend-image.txt` | Exact backend image reference including SHA-256 digest |
+| `analytics-image.txt` | Exact analytics image reference including SHA-256 digest |
+| `backend-python-inventory.json` | Backend Python dependency inventory |
+| `analytics-python-inventory.json` | Analytics Python dependency inventory |
+| `backend-os-packages.txt` | Backend operating-system package inventory |
+| `analytics-os-packages.txt` | Analytics operating-system package inventory |
+
+GitHub automatically adds **Source code (zip)** and **Source code (tar.gz)**.
+Leave those alone; do not upload them yourself. Seeing eleven assets total is
+normal: nine custom attachments plus two automatic archives. The automatic
+archives do not contain the generated installer manifest/image lock and are not
+substitutes for the custom installer or source bundle. Users installing the
+prebuilt release normally need only `health-hub-install.zip` and `SHA256SUMS`;
+the other attachments support source access, review and reproducibility.
+
+## Reusable prerelease description
+
+Replace every bracketed placeholder and remove instructions before publishing.
+Describe changes since the previous release, not a fixed historical feature list.
+For the themes/10K release, relevant changes include seasonal/holiday themes,
+independent appearance controls, Matrix, conditional 5K/10K cards, missing-distance
+handling, the local Mac deletion helper, and improved operator documentation.
+
+```markdown
+## What's new
+- [User-visible change and its behavior]
+- [Other changes since the previous release]
+
+## Install
+Download **health-hub-install.zip** and **SHA256SUMS** from this release.
+Verify the checksum and follow [the Rocky installation guide](https://github.com/trbail01/health-data-hub-self-hosted/blob/v<VERSION>/FRESH-ROCKY.md).
+The installer pulls application images pinned to exact SHA-256 digests.
+Do not substitute GitHub's automatically generated Source code archives.
+
+## Validation performed
+- [Fresh Rocky version/architecture and checks actually completed]
+- [Synthetic import, duplicate rejection, dashboard and reboot checks completed]
+- [Known failures, skipped checks or untested areas]
+
+## Preview limitations
+- Alpha prerelease intended for testing; Rocky deployment targets linux/amd64.
+- Dashboard/API access uses an SSH tunnel. Public HTTPS and dashboard
+  authentication are not included in this distribution.
+- The fresh-install wizard is not an upgrade tool. Existing installations must
+  follow deployment-specific update instructions and preserve data/credentials.
+- [Release-specific limitations and recovery/migration considerations]
+
+Start with synthetic data before importing personal health records.
+
+## Build provenance
+- Source commit: [exact workflow commit SHA]
+- Build: [successful Actions run URL]
+- Backend image: [complete reference from backend-image.txt]
+- Analytics image: [complete reference from analytics-image.txt]
+```
+
+For the 10K feature, include that timing covers workout start to the first 5 or
+10 km with stops included, estimated from matching distance samples. Cards hide
+when timing is unavailable; current iOS-only sync does not supply these samples.
+Do not claim fresh-install or recovery testing merely because unit tests passed.
 
 ## 1. Review the clean folder
 
@@ -65,8 +221,8 @@ Open Actions → **Prepare versioned images and installer** → Run workflow on 
 Approve its environment request if configured. It builds amd64 images from this
 repository, checks dependencies and imports, and pushes:
 
-- `ghcr.io/trbail01/health-data-hub-backend:0.2.0-alpha.1`
-- `ghcr.io/trbail01/health-hub-analytics:0.2.0-alpha.1`
+- `ghcr.io/trbail01/health-data-hub-backend:<VERSION>`
+- `ghcr.io/trbail01/health-hub-analytics:<VERSION>`
 
 It then builds an installer ZIP referencing the resulting SHA-256 image digests.
 The workflow produces the `release-review` artifact with the installer ZIP,
@@ -116,7 +272,7 @@ acceptance test still required after publication; packaging tests cannot prove i
 ## 7. Publish the prerelease
 
 Once accepted, create a draft GitHub Release targeting the exact reviewed commit,
-tagged `v0.2.0-alpha.1`. Mark it as a prerelease. Attach `health-hub-install.zip`,
+tagged `v<VERSION>`. Mark it as a prerelease. Attach `health-hub-install.zip`,
 `health-hub-source.zip`, `SHA256SUMS`, both image-reference files and the reviewed
 package inventories. Review release notes, then publish the draft.
 
