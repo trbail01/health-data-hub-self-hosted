@@ -50,6 +50,32 @@
   --tint: #eff4f9; --highlight: #e1eff8; --highlight-line: #9abbd4;
   --pace-link: #90a9be; --festive: #ffb5bb;
 }
+/* Refraction — movement, light and perspective. */
+:root[data-season="refraction"] {
+  --ink: #302b43;
+  --muted: #665e76;
+  --paper: #f3eff6;
+  --card: #fffdfd;
+  --line: #ded7e8;
+  --forest: #594773;
+  --forest-soft: #695680;
+  --lime: #e1d4ff;
+  --lime-deep: #63517d;
+  --coral: #a24e75;
+  --hero-start: #192439;
+  --hero-middle: #433850;
+  --hero-end: #28555c;
+  --hero-copy: #e5dfef;
+  --hero-label: #d6cde7;
+  --glow: rgba(184,164,243,.22);
+  --ring: rgba(225,212,255,.12);
+  --tint: #f0ebf7;
+  --highlight: #e9e1f7;
+  --highlight-line: #b6a3d2;
+  --pace-link: #8878ac;
+  --festive: #f4c3ad;
+}
+
 /* Appearance changes surfaces and readable accents without replacing seasonal
    hero colors or celebration artwork. Matrix supplies its own palette below. */
 :root[data-appearance="dark"] {
@@ -75,6 +101,28 @@
   --highlight: #483729; --line: #604a39; --highlight-line: #a08061;
   --muted: #cdbdae; --pace-link: #ccb292;
 }
+:root[data-season="refraction"][data-appearance="dark"] {
+  color-scheme: dark;
+  --ink: #f0eaf8;
+  --muted: #c1b7d0;
+  --paper: #141522;
+  --card: #242638;
+  --line: #45415b;
+  --forest: #c6b7ee;
+  --forest-soft: #b8a4f3;
+  --lime: #d6c5ff;
+  --lime-deep: #d6c5ff;
+  --coral: #f4b5ca;
+  --hero-start: #171c32;
+  --hero-middle: #38304c;
+  --hero-end: #234b53;
+  --tint: #2c2940;
+  --highlight: #39334f;
+  --highlight-line: #8976b0;
+  --pace-link: #b4a4d8;
+  --shadow: 0 18px 50px rgba(0,0,0,.25);
+}
+
 :root[data-season="matrix"] {
   color-scheme: dark;
   --ink: #dcfce3; --muted: #a0bea8; --paper: #050c08; --card: #0c1b12;
@@ -108,6 +156,13 @@
 /* Color changes reach the charts, highlighted runs, weather and empty state. */
 body { background: radial-gradient(circle at 12% 0%, var(--glow), transparent 28rem), var(--paper); }
 .hero { background: linear-gradient(135deg, var(--hero-start), var(--hero-middle) 72%, var(--hero-end)); }
+:root[data-season="refraction"] .hero {
+  background: linear-gradient(
+    125deg, var(--hero-start),
+    var(--hero-middle) 55%, var(--hero-end)
+  );
+}
+
 .hero::after { border-color: var(--ring); pointer-events: none; }
 .hero-copy, .hero-latest p, .feature-meta, .feature-note { color: var(--hero-copy); }
 .hero-latest span { color: var(--hero-label); }
@@ -157,6 +212,10 @@ tbody tr.is-fastest, .is-fastest .run-dynamics-band, .is-fastest .run-weather-ba
 .theme-art .fine { opacity: .4; }
 :root[data-season="classic"] .theme-art { display: none; }
 :root[data-season="matrix"] .scene-matrix { display: inline; }
+:root[data-season="refraction"] .scene-refraction {
+  display: inline;
+}
+
 :root[data-season="spring"][data-holiday=""] .scene-spring,
 :root[data-season="summer"][data-holiday=""] .scene-summer,
 :root[data-season="autumn"][data-holiday=""] .scene-autumn,

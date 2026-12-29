@@ -1,6 +1,6 @@
 // Presentation calendar only. Dates never filter or modify workout data.
 const seasonNames = {spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter"};
-const customThemes = {matrix: "Matrix"};
+const customThemes = {matrix: "Matrix", refraction: "Refraction"};
 
 function validAppearance(value) {
   return ["system", "light", "dark"].includes(value);
