@@ -16,6 +16,7 @@ from .metrics import (
     aggregate_pace,
     average_available,
     fastest_distance_effort,
+    qualifying_distance_efforts,
     format_date,
     format_duration,
     format_pace,
@@ -509,6 +510,8 @@ def _fastest_distance_card(runs: Sequence[Run], kilometers: int) -> str:
     run = fastest_distance_effort(runs, kilometers)
     if run is None:
         return ""
+    count = len(qualifying_distance_efforts(runs, kilometers))
+    run_label = "run" if count == 1 else "runs"
     seconds = getattr(run, f"first_{kilometers}k_elapsed_seconds")
     minutes = seconds / 60.0
     distance_mi = kilometers / KILOMETERS_PER_MILE
@@ -519,6 +522,7 @@ def _fastest_distance_card(runs: Sequence[Run], kilometers: int) -> str:
         f'<p class="card-kicker" id="fastest-{name}-k-title">Fastest {kilometers}K</p>'
         f'<h2>{format_date(run.local_date)}</h2>'
         f'<p class="fastest-pace">{format_duration(minutes)} <span>elapsed</span></p>'
+        f'<p class="feature-note">Best first-{kilometers}K time out of {count} qualifying {run_label} in this report period</p>'
         '<div class="feature-meta">'
         f'<span><strong>{format_start_time(run.start_date)}</strong> start time</span>'
         f'<span><strong>{format_pace(minutes / distance_mi)}</strong> / mile for {kilometers}K</span>'
@@ -883,6 +887,7 @@ def build_report(
     <section class="features" aria-label="Performance highlights">
       <article class="card fastest">
         <p class="card-kicker">Fastest run</p>
+        <p class="feature-note">Fastest pace out of {len(runs)} {"run" if len(runs) == 1 else "runs"} in this report period</p>
         <h2>{format_date(fastest.local_date)}</h2>
         <p class="fastest-pace">{format_pace(fastest.pace_min_per_mile)} <span>/ mile</span></p>
         <div class="feature-meta">

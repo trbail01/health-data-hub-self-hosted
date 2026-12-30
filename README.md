@@ -177,3 +177,8 @@ required for existing qualifying samples.
 This update changes both bundled backend and analytics code. Rebuild both images
 and recreate the API, reports and webhook services; updating analytics alone
 cannot provide the new backend timing field. See the [Mac update instructions](MAC-LOCAL.md#deploy-the-fastest-10k-update-on-an-existing-mac-installation).
+
+Fastest tiles show comparison counts within the selected report period. Fastest
+run counts all included runs; 5K and 10K count only runs with valid timing for
+that distance. A timed 10K can count in both comparisons, but remains one workout
+in overall totals. Counts include eligible runs outside the latest-runs table.

@@ -15,13 +15,19 @@ FIVE_K_DISTANCE_MI = 5.0 / KILOMETERS_PER_MILE
 TEN_K_DISTANCE_MI = 10.0 / KILOMETERS_PER_MILE
 
 
-def fastest_distance_effort(runs: Sequence[Run], kilometers: int) -> Run | None:
-    """Rank backend opening-distance times; most recent session breaks ties."""
+def qualifying_distance_efforts(runs: Sequence[Run], kilometers: int) -> list[Run]:
+    """Use identical eligibility for record selection and comparison counts."""
     if kilometers not in (5, 10):
         raise ValueError("Supported distances are 5K and 10K")
     field = f"first_{kilometers}k_elapsed_seconds"
-    eligible = [run for run in runs if getattr(run, field) is not None
+    return [run for run in runs if getattr(run, field) is not None
                 and math.isfinite(getattr(run, field)) and getattr(run, field) > 0]
+
+
+def fastest_distance_effort(runs: Sequence[Run], kilometers: int) -> Run | None:
+    """Rank backend opening-distance times; most recent session breaks ties."""
+    eligible = qualifying_distance_efforts(runs, kilometers)
+    field = f"first_{kilometers}k_elapsed_seconds"
     return max(eligible, key=lambda run: (-getattr(run, field), run.sort_key), default=None)
 
 
